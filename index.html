@@ -86,13 +86,13 @@
 <script>
 const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
 const fileInput = document.getElementById('file-input'), overlay = document.getElementById('overlay');
-const GRID_SIZE = 28, DOCK_MAX = 5, NUM_COLS = 4;
+const GRID_SIZE = 40, DOCK_MAX = 5, NUM_COLS = 4;
 let palette = [], initialGrid = [], initialQueues = [], grid = [], queues = [[],[],[],[]], dock = [], ants = [], isGameOver = false;
 const cellSize = Math.floor((canvas.width - 16) / GRID_SIZE);
 const offsetX = Math.floor((canvas.width - GRID_SIZE * cellSize) / 2);
 const offsetY = Math.floor((canvas.height - GRID_SIZE * cellSize) / 2);
 
-function extractPalette(pixels, k = 6) {
+function extractPalette(pixels, k = 8) {
   if (!pixels.length) return [{ rgb: new Array(231, 76, 60), hex: '#e74c3c' }];
   let centroids = Array.from({ length: k }, (_, i) => [...pixels[Math.floor((i / k) * pixels.length)]]);
   for (let iter = 0; iter < 8; iter++) {
@@ -132,48 +132,144 @@ function isExposed(r, c, g = grid) {
 
 function initDefaultLevel() {
   palette = new Array(
-    { rgb: new Array(241, 196, 15), hex: '#f1c40f' },
-    { rgb: new Array(44, 62, 80), hex: '#2c3e50' },
-    { rgb: new Array(231, 76, 60), hex: '#e74c3c' },
-    { rgb: new Array(230, 126, 34), hex: '#e67e22' }
+    { rgb: new Array(241, 196, 15), hex: '#f1c40f' }, { rgb: new Array(44, 62, 80), hex: '#2c3e50' },
+    { rgb: new Array(231, 76, 60), hex: '#e74c3c' }, { rgb: new Array(230, 126, 34), hex: '#e67e22' }
   );
   let g = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(-1));
-  for (let r = 6; r < 24; r++) {
-    for (let c = 6; c < 22; c++) {
-      let dist = Math.hypot(r - 15, c - 13.5);
-      if (dist < 8.5) g[r][c] = dist > 7 ? 3 : 0;
-    }
+  for (let r = 8; r < 34; r++) for (let c = 8; c < 32; c++) {
+    let dist = Math.hypot(r - 21, c - 19.5);
+    if (dist < 12) g[r][c] = dist > 10 ? 3 : 0;
   }
-  for (let i = 0; i < 6; i++) {
-    g[2+i][5+i] = i < 2 ? 1 : 0; g[2+i][22-i] = i < 2 ? 1 : 0;
+  for (let i = 0; i < 8; i++) {
+    g[3+i][7+i] = i < 3 ? 1 : 0; g[4+i][7+i] = i < 3 ? 1 : 0;
+    g[3+i][32-i] = i < 3 ? 1 : 0; g[4+i][32-i] = i < 3 ? 1 : 0;
   }
-  g[13][10] = 1; g[13][17] = 1; g[16][8] = 2; g[16][19] = 2;
+  g[18][15] = 1; g[18][24] = 1; g[23][12] = 2; g[23][27] = 2;
   setupLevelFromGrid(g);
 }
-
 fileInput.addEventListener('change', (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
+  const file = e.target.files[0]; if (!file) return;
   const img = new Image();
   img.onload = () => {
     const tc = document.createElement('canvas'); tc.width = GRID_SIZE; tc.height = GRID_SIZE;
     const tCtx = tc.getContext('2d'), minS = Math.min(img.width, img.height);
+    tCtx.filter = 'contrast(1.22) saturate(1.25)';
     tCtx.drawImage(img, (img.width - minS)/2, (img.height - minS)/2, minS, minS, 0, 0, GRID_SIZE, GRID_SIZE);
     const data = tCtx.getImageData(0, 0, GRID_SIZE, GRID_SIZE).data;
     let raw = [];
     for (let i = 0; i < data.length; i += 4) if (data[i+3] > 128) raw.push(new Array(data[i], data[i+1], data[i+2]));
-    palette = extractPalette(raw, 6);
+    palette = extractPalette(raw, 8);
     let g = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(-1));
-    for (let r = 0; r < GRID_SIZE; r++) {
-      for (let c = 0; c < GRID_SIZE; c++) {
-        let idx = (r * GRID_SIZE + c) * 4;
-        if (data[idx+3] > 128) g[r][c] = closestColorIndex(data[idx], data[idx+1], data[idx+2]);
-      }
+    for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) {
+      let idx = (r * GRID_SIZE + c) * 4;
+      if (data[idx+3] > 128) g[r][c] = closestColorIndex(data[idx], data[idx+1], data[idx+2]);
     }
     setupLevelFromGrid(g);
   };
   img.src = URL.createObjectURL(file);
 });
+
+function setupLevelFromGrid(sourceGrid) {
+  initialGrid = sourceGrid.map(r => [...r]);
+  let sim = sourceGrid.map(r => [...r]), ordered = [], safety = 0;
+  while (safety++ < 800) {
+    let exp = Array.from({ length: palette.length }, () => []), hasAny = false;
+    for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++)
+      if (sim[r][c] >= 0) { hasAny = true; if (isExposed(r, c, sim)) exp[sim[r][c]].push({ r, c }); }
+    if (!hasAny) break;
+    let best = 0, max = 0;
+    exp.forEach((l, i) => { if (l.length > max) { max = l.length; best = i; } });
+    let take = Math.min(max, Math.floor(Math.random() * 18) + 15);
+    exp[best].slice(0, take).forEach(p => sim[p.r][p.c] = -1);
+    ordered.push({ colorIdx: best, count: take });
+  }
+  initialQueues = [[], [], [], []];
+  ordered.forEach((cr, i) => initialQueues[(i + Math.floor(Math.random() * 2)) % NUM_COLS].push(cr));
+  restartCurrent();
+}
+
+function restartCurrent() {
+  overlay.style.display = 'none'; isGameOver = false; ants = []; dock = [];
+  grid = initialGrid.map(r => [...r]); queues = initialQueues.map(col => col.map(item => ({ ...item }))); renderUI();
+}
+
+function renderUI() {
+  for (let i = 0; i < DOCK_MAX; i++) {
+    const slot = document.getElementById(`slot-${i}`); slot.innerHTML = '';
+    if (dock[i]) { const d = document.createElement('div'); d.className = 'crate in-dock'; d.style.backgroundColor = palette[dock[i].colorIdx].hex; d.innerText = dock[i].count; slot.appendChild(d); }
+  }
+  for (let c = 0; c < NUM_COLS; c++) {
+    const colDiv = document.getElementById(`col-${c}`); colDiv.innerHTML = '';
+    queues[c].slice(0, 3).forEach((cr, idx) => {
+      const d = document.createElement('div'); d.className = `crate ${idx === 0 ? 'active' : 'locked'}`;
+      d.style.backgroundColor = palette[cr.colorIdx].hex; d.innerText = cr.count;
+      if (idx === 0) d.onclick = () => { if (!isGameOver && dock.length < DOCK_MAX) { dock.push(queues[c].shift()); renderUI(); processDockAnts(); } };
+      colDiv.appendChild(d);
+    });
+  }
+}
+
+function processDockAnts() {
+  dock.forEach(cr => {
+    if (cr.count <= 0) return;
+    let targets = [];
+    for (let r = GRID_SIZE - 1; r >= 0; r--) for (let c = 0; c < GRID_SIZE; c++) if (grid[r][c] === cr.colorIdx && isExposed(r, c)) targets.push({ r, c });
+    targets.sort((a, b) => b.r - a.r);
+    let take = targets.slice(0, cr.count);
+    take.forEach((t, i) => {
+      grid[t.r][t.c] = -2;
+      ants.push({ x: canvas.width/2 + (Math.random()*50-25), y: canvas.height-5, tr: t.r, tc: t.c, ci: cr.colorIdx, st: 'to', delay: i*2, girl: Math.random() > 0.5 });
+    });
+    cr.count -= take.length;
+  });
+  dock = dock.filter(c => c.count > 0); renderUI(); checkState();
+}
+
+function checkState() {
+  if (isGameOver) return;
+  let rem = grid.flat().filter(v => v >= 0 || v === -2).length;
+  if (rem === 0 && ants.length === 0) { isGameOver = true; document.getElementById('ov-title').innerText = '🎉 BB搬運大成功！'; document.getElementById('ov-desc').innerText = '所有像素方塊已經搬空！'; overlay.style.display = 'flex'; }
+  else if (dock.length >= DOCK_MAX && ants.length === 0 && !dock.some(cr => grid.some((row, r) => row.some((v, c) => v === cr.colorIdx && isExposed(r, c))))) {
+    isGameOver = true; document.getElementById('ov-title').innerText = '💀 暫存區已滿！'; document.getElementById('ov-desc').innerText = '外圍無對應顏色，試下調整撳箱次序！'; overlay.style.display = 'flex';
+  }
+}
+
+function drawBaby(b) {
+  let bounce = Math.sin(Date.now() * 0.02 + b.tr) * 1.5, y = b.y + bounce;
+  ctx.fillStyle = b.girl ? '#ff85a2' : '#5dade2'; ctx.beginPath(); ctx.arc(b.x, y + 4, 4.5, 0, Math.PI * 2); ctx.fill(); // 衫仔
+  ctx.fillStyle = '#ffe0bd'; ctx.beginPath(); ctx.arc(b.x, y - 2, 5.2, 0, Math.PI * 2); ctx.fill(); // 大頭
+  ctx.fillStyle = '#ff9aa2'; ctx.fillRect(b.x - 3.8, y - 1.5, 1.8, 1.2); ctx.fillRect(b.x + 2, y - 1.5, 1.8, 1.2); // 紅面珠墩
+  ctx.fillStyle = '#333'; ctx.fillRect(b.x - 2, y - 3, 1.2, 1.5); ctx.fillRect(b.x + 1, y - 3, 1.2, 1.5); // 眼仔
+  if (b.girl) { ctx.fillStyle = '#ff2a85'; ctx.fillRect(b.x - 3, y - 8, 6, 2.5); } // 粉紅蝴蝶結
+  else { ctx.strokeStyle = '#5c3a21'; ctx.beginPath(); ctx.moveTo(b.x, y - 7); ctx.lineTo(b.x + 2, y - 10); ctx.stroke(); } // 呆毛
+  if (b.st === 'back') { ctx.fillStyle = palette[b.ci].hex; ctx.fillRect(b.x - 4.5, y - 15, 9, 9); ctx.strokeStyle = '#fff'; ctx.strokeRect(b.x - 4.5, y - 15, 9, 9); } // 舉高頂住方塊
+}
+
+function loop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) {
+    let v = grid[r][c], x = offsetX + c * cellSize, y = offsetY + r * cellSize;
+    if (v >= 0 || v === -2) { ctx.fillStyle = v >= 0 ? palette[v].hex : '#dcdde1'; ctx.fillRect(x, y, cellSize, cellSize); }
+  }
+  let recheck = false;
+  for (let i = ants.length - 1; i >= 0; i--) {
+    let a = ants[i]; if (a.delay-- > 0) continue;
+    let dx = (a.st === 'to' ? offsetX + a.tc * cellSize + cellSize/2 : canvas.width/2) - a.x;
+    let dy = (a.st === 'to' ? offsetY + a.tr * cellSize + cellSize/2 : canvas.height+12) - a.y;
+    let dist = Math.hypot(dx, dy);
+    if (dist < 7) {
+      if (a.st === 'to') { grid[a.tr][a.tc] = -1; a.st = 'back'; recheck = true; }
+      else { ants.splice(i, 1); recheck = true; continue; }
+    } else { a.x += (dx/dist)*8; a.y += (dy/dist)*8; }
+    drawBaby(a);
+  }
+  if (recheck) processDockAnts();
+  requestAnimationFrame(loop);
+}
+initDefaultLevel(); loop();
+</script>
+</body>
+</html>
 
 function setupLevelFromGrid(sourceGrid) {
   initialGrid = sourceGrid.map(r => [...r]);

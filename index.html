@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>螞蟻像素搬運工</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  body {
+    margin: 0; padding: 0; background: #fdf6e3; font-family: -apple-system, sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    height: 100dvh; overflow: hidden; color: #4a3b2c;
+  }
+  header {
+    width: 100%; padding: 12px 16px; background: #f3e5ab; display: flex;
+    justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  }
+  h1 { margin: 0; font-size: 18px; }
+  .btn {
+    background: #ff8c00; color: white; border: none; padding: 8px 14px;
+    border-radius: 20px; font-size: 14px; font-weight: bold; cursor: pointer;
+    box-shadow: 0 3px 0 #cc7000;
+  }
+  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #cc7000; }
+  #game-area {
+    position: relative; flex: 1; width: 100%; max-width: 450px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  canvas {
+    background: #fffdf7; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    touch-action: none;
+  }
+  #controls {
+    width: 100%; max-width: 450px; padding: 12px; background: #eee0c9;
+    border-top-left-radius: 20px; border-top-right-radius: 20px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    min-height: 140px; align-content: center;
+  }
+  .crate {
+    height: 56px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 900; color: white; text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+    box-shadow: 0 4px 0 rgba(0,0,0,0.25); cursor: pointer; transition: transform 0.1s;
+    border: 2px solid rgba(255,255,255,0.4);
+  }
+  .crate:active { transform: scale(0.95); }
+  #file-input { display: none; }
+  #overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none;
+    flex-direction: column; align-items: center; justify-content: center; color: white; z-index: 10;
+  }
+  #overlay h2 { font-size: 32px; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🐜 螞蟻像素搬運工</h1>
+  <label class="btn" for="file-input">📷 上載相片</label>
+  <input type="file" id="file-input" accept="image/*">
+</header>
+
+<div id="game-area">
+  <canvas id="gameCanvas" width="360" height="420"></canvas>
+</div>
+
+<div id="controls"></div>
+
+<div id="overlay">
+  <h2>🎉 搬運完成！</h2>
+  <p>所有像素方塊已經清空！</p>
+  <button class="btn" onclick="initDefaultLevel()">再玩一局</button>
+</div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const controls = document.getElementById('controls');
+const fileInput = document.getElementById('file-input');
+const overlay = document.getElementById('overlay');
+
+const GRID_SIZE = 16; // 16x16 像素網格
+const PALETTE = [
+  { name: '紅', hex: '#e74c3c', rgb: [231, 76, 60] },
+  { name: '藍', hex: '#3498db', rgb: [52, 152, 219] },
+  { name: '黃', hex: '#f1c40f', rgb: [241, 196, 15] },
+  { name: '綠', hex: '#2ecc71', rgb: [46, 204, 113] },
+  { name: '紫', hex: '#9b59b6', rgb: [155, 89, 182] },
+  { name: '橙', hex: '#e67e22', rgb: [230, 126, 34] }
+];
+
+let grid = []; // 儲存每個像素的顏色索引 (-1 代表已清空)
+let crates = []; // 下方方塊道具
+let ants = []; // 移動中的小螞蟻
+let cellSize = 18;
+let offsetX = (canvas.width - GRID_SIZE * cellSize) / 2;
+let offsetY = 20;
+
+// 尋找最接近的調色盤顏色
+function closestColor(r, g, b) {
+  let minDist = Infinity, bestIdx = 0;
+  PALETTE.forEach((c, idx) => {
+    let d = Math.hypot(r - c.rgb[0], g - c.rgb[1], b - c.rgb[2]);
+    if (d < minDist) { minDist = d; bestIdx = idx; }
+  });
+  return bestIdx;
+}
+
+// 預設關卡（心形圖案）
+function initDefaultLevel() {
+  overlay.style.display = 'none';
+  ants = [];
+  grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(-1));
+  const heart = [
+    "0000000000000000",
+    "0011100000111000",
+    "0122210001222100",
+    "1222221012222210",
+    "1223222122222210",
+    "1222222222222210",
+    "0122222222222100",
+    "0012222222221000",
+    "0001222222210000",
+    "0000122222100000",
+    "0000012221000000",
+    "0000001210000000",
+    "0000000100000000"
+  ];
+  for (let r = 0; r < heart.length; r++) {
+    for (let c = 0; c < GRID_SIZE; c++) {
+      let val = parseInt(heart[r][c]);
+      if (val > 0) grid[r + 1][c] = val - 1;
+    }
+  }
+  generateCratesFromGrid();
+}
+
+// 處理上載相片並像素化
+fileInput.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const img = new Image();
+  img.onload = () => {
+    overlay.style.display = 'none';
+    ants = [];
+    const tempCanvas = document.createElement('canvas');
+    tempCanvas.width = GRID_SIZE;
+    tempCanvas.height = GRID_SIZE;
+    const tCtx = tempCanvas.getContext('2d');
+    tCtx.drawImage(img, 0, 0, GRID_SIZE, GRID_SIZE);
+    const imgData = tCtx.getImageData(0, 0, GRID_SIZE, GRID_SIZE).data;
+
+    grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(-1));
+    for (let r = 0; r < GRID_SIZE; r++) {
+      for (let c = 0; c < GRID_SIZE; c++) {
+        let idx = (r * GRID_SIZE + c) * 4;
+        if (imgData[idx + 3] > 128) { // 忽略透明背景
+          grid[r][c] = closestColor(imgData[idx], imgData[idx + 1], imgData[idx + 2]);
+        }
+      }
+    }
+    generateCratesFromGrid();
+  };
+  img.src = URL.createObjectURL(file);
+});
+
+// 根據畫面上方方塊數量自動生成下方數字方塊
+function generateCratesFromGrid() {
+  let counts = Array(PALETTE.length).fill(0);
+  for (let r = 0; r < GRID_SIZE; r++) {
+    for (let c = 0; c < GRID_SIZE; c++) {
+      if (grid[r][c] !== -1) counts[grid[r][c]]++;
+    }
+  }
+  crates = [];
+  counts.forEach((total, colorIdx) => {
+    while (total > 0) {
+      let chunk = Math.min(total, Math.floor(Math.random() * 12) + 8);
+      crates.push({ colorIdx, count: chunk });
+      total -= chunk;
+    }
+  });
+  crates.sort(() => Math.random() - 0.5); // 洗牌打亂
+  renderControls();
+}
+
+// 渲染下方數字方塊按鈕
+function renderControls() {
+  controls.innerHTML = '';
+  // 每次最多顯示前 6 個方塊，模擬排隊機制
+  crates.slice(0, 6).forEach((crate, index) => {
+    const div = document.createElement('div');
+    div.className = 'crate';
+    div.style.backgroundColor = PALETTE[crate.colorIdx].hex;
+    div.innerText = crate.count;
+    div.onclick = () => deployAnts(index);
+    controls.appendChild(div);
+  });
+}
+
+// 派出螞蟻搬走對應顏色方塊
+function deployAnts(crateIndex) {
+  const crate = crates[crateIndex];
+  if (!crate || crate.count <= 0) return;
+
+  // 尋找最外圍（優先底部）的同色方塊
+  let targets = [];
+  for (let r = GRID_SIZE - 1; r >= 0; r--) {
+    for (let c = 0; c < GRID_SIZE; c++) {
+      if (grid[r][c] === crate.colorIdx) {
+        targets.push({ r, c });
+        if (targets.length >= crate.count) break;
+      }
+    }
+    if (targets.length >= crate.count) break;
+  }
+
+  if (targets.length === 0) return;
+
+  targets.forEach((t, i) => {
+    grid[t.r][t.c] = -2; // 標記為「已被螞蟻鎖定」
+    ants.push({
+      x: canvas.width / 2 + (Math.random() * 80 - 40),
+      y: canvas.height - 10,
+      targetR: t.r,
+      targetC: t.c,
+      colorIdx: crate.colorIdx,
+      state: 'to_target', // to_target -> returning
+      delay: i * 4
+    });
+  });
+
+  crate.count -= targets.length;
+  if (crate.count <= 0) crates.splice(crateIndex, 1);
+  renderControls();
+}
+
+// 遊戲主動畫迴圈
+function updateAndDraw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // 1. 繪製像素網格
+  let remaining = 0;
+  for (let r = 0; r < GRID_SIZE; r++) {
+    for (let c = 0; c < GRID_SIZE; c++) {
+      let val = grid[r][c];
+      let x = offsetX + c * cellSize;
+      let y = offsetY + r * cellSize;
+      ctx.strokeStyle = '#eee';
+      ctx.strokeRect(x, y, cellSize, cellSize);
+      if (val >= 0 || val === -2) {
+        remaining++;
+        let colorHex = val >= 0 ? PALETTE[val].hex : '#ccc';
+        ctx.fillStyle = colorHex;
+        ctx.fillRect(x + 1, y + 1, cellSize - 2, cellSize - 2);
+      }
+    }
+  }
+
+  // 2. 更新並繪製小螞蟻
+  for (let i = ants.length - 1; i >= 0; i--) {
+    let ant = ants[i];
+    if (ant.delay > 0) { ant.delay--; continue; }
+
+    let destX = ant.state === 'to_target' ? (offsetX + ant.targetC * cellSize + cellSize / 2) : canvas.width / 2;
+    let destY = ant.state === 'to_target' ? (offsetY + ant.targetR * cellSize + cellSize / 2) : canvas.height + 20;
+
+    let dx = destX - ant.x;
+    let dy = destY - ant.y;
+    let dist = Math.hypot(dx, dy);
+
+    if (dist < 6) {
+      if (ant.state === 'to_target') {
+        grid[ant.targetR][ant.targetC] = -1; // 真正清空方塊
+        ant.state = 'returning';
+      } else {
+        ants.splice(i, 1);
+        continue;
+      }
+    } else {
+      ant.x += (dx / dist) * 5;
+      ant.y += (dy / dist) * 5;
+    }
+
+    // 畫螞蟻身體
+    ctx.fillStyle = '#2c1e16';
+    ctx.beginPath();
+    ctx.arc(ant.x, ant.y, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 如果回程中，畫出搬運緊嘅像素方塊
+    if (ant.state === 'returning') {
+      ctx.fillStyle = PALETTE[ant.colorIdx].hex;
+      ctx.fillRect(ant.x - 5, ant.y - 10, 10, 10);
+    }
+  }
+
+  // 檢查是否過關
+  if (remaining === 0 && ants.length === 0 && crates.length === 0) {
+    overlay.style.display = 'flex';
+  }
+
+  requestAnimationFrame(updateAndDraw);
+}
+
+initDefaultLevel();
+updateAndDraw();
+</script>
+</body>
+</html>

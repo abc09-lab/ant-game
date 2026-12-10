@@ -4,53 +4,58 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>BB像素搬運工 3.0</title>
+<title>BB積木搬運工 4.0</title>
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
   body {
-    margin: 0; padding: 0; background: #fdf6e3; font-family: -apple-system, sans-serif;
+    margin: 0; padding: 0; background: #f7d794; font-family: -apple-system, sans-serif;
     display: flex; flex-direction: column; align-items: center; justify-content: space-between;
     height: 100dvh; overflow: hidden; color: #4a3b2c;
   }
   header {
-    width: 100%; padding: 8px 10px; background: #f3e5ab; display: flex;
-    justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    width: 100%; padding: 8px 10px; background: #f5cd79; display: flex;
+    justify-content: space-between; align-items: center; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
   }
-  h1 { margin: 0; font-size: 15px; }
+  h1 { margin: 0; font-size: 15px; color: #593a1a; }
   .btn-group { display: flex; gap: 5px; align-items: center; }
   .btn {
-    background: #ff8c00; color: white; border: none; padding: 6px 10px;
+    background: #ff793f; color: white; border: none; padding: 6px 10px;
     border-radius: 16px; font-size: 12px; font-weight: bold; cursor: pointer;
-    box-shadow: 0 3px 0 #cc7000;
+    box-shadow: 0 3px 0 #cd6133;
   }
   .btn:active { transform: translateY(2px); }
   #dock-area { width: 100%; max-width: 420px; padding: 6px 12px 0; text-align: center; }
-  .dock-label { font-size: 11px; color: #8c7355; margin-bottom: 4px; font-weight: bold; }
+  .dock-label { font-size: 11px; color: #78532a; margin-bottom: 4px; font-weight: bold; }
   #dock {
     display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
-    background: #e6d5b8; padding: 6px; border-radius: 12px;
+    background: #e1b16a; padding: 6px; border-radius: 14px; box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);
   }
   .dock-slot {
-    height: 40px; background: rgba(255,255,255,0.4); border-radius: 8px;
-    border: 2px dashed #c4b092; display: flex; align-items: center; justify-content: center;
+    height: 40px; background: rgba(255,255,255,0.45); border-radius: 9px;
+    border: 2px dashed #b38442; display: flex; align-items: center; justify-content: center;
   }
   #game-area { flex: 1; display: flex; align-items: center; justify-content: center; }
-  canvas { background: #fffdf7; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+  canvas {
+    background: #fff9ed; border-radius: 16px; border: 4px solid #e1b16a;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+  }
   #queues-container {
-    width: 100%; max-width: 420px; padding: 8px 12px 14px; background: #eee0c9;
-    border-top-left-radius: 20px; border-top-right-radius: 20px;
+    width: 100%; max-width: 420px; padding: 8px 12px 14px; background: #f3c677;
+    border-top-left-radius: 22px; border-top-right-radius: 22px;
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; height: 158px;
+    box-shadow: 0 -3px 10px rgba(0,0,0,0.1);
   }
   .queue-col {
     display: flex; flex-direction: column; gap: 5px; align-items: center;
-    background: rgba(0,0,0,0.04); padding: 5px; border-radius: 10px;
+    background: rgba(130,80,20,0.12); padding: 5px; border-radius: 12px;
   }
   .crate {
-    width: 100%; height: 42px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
-    font-size: 16px; font-weight: 900; color: white; text-shadow: 0 1px 3px rgba(0,0,0,0.8);
-    box-shadow: 0 3px 0 rgba(0,0,0,0.3); border: 2px solid rgba(255,255,255,0.5);
+    width: 100%; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 900; color: white; text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+    box-shadow: inset 0 3px 0 rgba(255,255,255,0.45), 0 4px 0 rgba(0,0,0,0.35);
+    border: 2px solid rgba(255,255,255,0.65);
   }
-  .crate.locked { opacity: 0.4; pointer-events: none; height: 30px; font-size: 12px; }
+  .crate.locked { opacity: 0.45; pointer-events: none; height: 30px; font-size: 12px; }
   .crate.in-dock { height: 100%; font-size: 14px; }
   #file-input { display: none; }
   #overlay {
@@ -61,23 +66,23 @@
 </head>
 <body>
 <header>
-  <h1>👶 BB像素 3.0</h1>
+  <h1>🧸 BB積木 4.0</h1>
   <div class="btn-group">
-    <button class="btn" id="speed-btn" style="background:#27ae60;box-shadow:0 3px 0 #1e8449;" onclick="toggleSpeed()">1x</button>
-    <button class="btn" style="background:#7f8c8d;box-shadow:0 3px 0 #555;" onclick="restartCurrent()">重玩</button>
+    <button class="btn" id="speed-btn" style="background:#20bf6b;box-shadow:0 3px 0 #0fb9b1;" onclick="toggleSpeed()">1x</button>
+    <button class="btn" style="background:#778ca3;box-shadow:0 3px 0 #4b6584;" onclick="restartCurrent()">重玩</button>
     <label class="btn" for="file-input">📷 相片</label>
   </div>
   <input type="file" id="file-input" accept="image/*">
 </header>
 <div id="dock-area">
-  <div class="dock-label">暫存區（滿 5 格即失敗，只搬外露方塊）</div>
+  <div class="dock-label">暫存區（滿 5 格即失敗，BB 沿外圍通道排隊搬運）</div>
   <div id="dock">
     <div class="dock-slot" id="slot-0"></div><div class="dock-slot" id="slot-1"></div>
     <div class="dock-slot" id="slot-2"></div><div class="dock-slot" id="slot-3"></div>
     <div class="dock-slot" id="slot-4"></div>
   </div>
 </div>
-<div id="game-area"><canvas id="gameCanvas" width="344" height="344"></canvas></div>
+<div id="game-area"><canvas id="gameCanvas" width="348" height="348"></canvas></div>
 <div id="queues-container">
   <div class="queue-col" id="col-0"></div><div class="queue-col" id="col-1"></div>
   <div class="queue-col" id="col-2"></div><div class="queue-col" id="col-3"></div>
@@ -89,10 +94,10 @@
 <script>
 const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
 const fileInput = document.getElementById('file-input'), overlay = document.getElementById('overlay');
-const GRID_SIZE = 48, DOCK_MAX = 5, NUM_COLS = 4;
-let palette = [], initialGrid = [], initialQueues = [], grid = [], queues = [[],[],[],[]], dock = [], ants = [], isGameOver = false;
+const GRID_SIZE = 36, DOCK_MAX = 5, NUM_COLS = 4;
+let palette = [], initialGrid = [], initialQueues = [], grid = [], lockedColor = [], queues = [[],[],[],[]], dock = [], ants = [], isGameOver = false;
 let speedMult = 1;
-const cellSize = Math.floor((canvas.width - 8) / GRID_SIZE);
+const cellSize = Math.floor((canvas.width - 28) / GRID_SIZE);
 const offsetX = Math.floor((canvas.width - GRID_SIZE * cellSize) / 2);
 const offsetY = Math.floor((canvas.height - GRID_SIZE * cellSize) / 2);
 
@@ -101,12 +106,17 @@ function toggleSpeed() {
   document.getElementById('speed-btn').innerText = speedMult + 'x';
 }
 
-function extractPalette(pixels, k = 12) {
+function boostColor(rgb) {
+  let avg = (rgb[0] + rgb[1] + rgb[2]) / 3;
+  return rgb.map(v => Math.max(0, Math.min(255, Math.round(avg + (v - avg) * 1.38))));
+}
+
+function extractPalette(pixels, k = 10) {
   if (!pixels.length) return [{ rgb: new Array(231, 76, 60), hex: '#e74c3c' }];
-  let step = Math.max(1, Math.floor(pixels.length / 600));
+  let step = Math.max(1, Math.floor(pixels.length / 500));
   let sample = pixels.filter((_, idx) => idx % step === 0);
   let centroids = Array.from({ length: k }, (_, i) => [...sample[Math.floor((i / k) * sample.length)]]);
-  for (let iter = 0; iter < 10; iter++) {
+  for (let iter = 0; iter < 8; iter++) {
     let clusters = Array.from({ length: k }, () => []);
     for (let p of sample) {
       let minDist = Infinity, best = 0;
@@ -119,7 +129,7 @@ function extractPalette(pixels, k = 12) {
     clusters.forEach((cl, i) => {
       if (cl.length) {
         let s = cl.reduce((a, b) => new Array(a[0]+b[0], a[1]+b[1], a[2]+b[2]), new Array(0, 0, 0));
-        centroids[i] = s.map(v => Math.round(v / cl.length));
+        centroids[i] = boostColor(s.map(v => Math.round(v / cl.length)));
       }
     });
   }
@@ -141,35 +151,68 @@ function isExposed(r, c, g = grid) {
   return dirs.some(([dr, dc]) => g[r + dr][c + dc] === -1);
 }
 
+// 尋路算法：只沿著外圍及已清空嘅通道（grid === -1）行到目標積木隔離，絕對唔踩過未搬積木
+function findPerimeterPath(tr, tc) {
+  let startR = GRID_SIZE, startC = Math.floor(GRID_SIZE / 2);
+  let visited = Array.from({ length: GRID_SIZE + 2 }, () => Array(GRID_SIZE + 2).fill(false));
+  let parent = Array.from({ length: GRID_SIZE + 2 }, () => Array(GRID_SIZE + 2).fill(null));
+  let q = new Array(new Array(startR + 1, startC + 1));
+  visited[startR + 1][startC + 1] = true;
+  const dirs = new Array(new Array(-1,0), new Array(1,0), new Array(0,-1), new Array(0,1));
+  let endNode = null;
+  while (q.length) {
+    let [r, c] = q.shift();
+    if (Math.abs((r - 1) - tr) + Math.abs((c - 1) - tc) === 1) { endNode = new Array(r, c); break; }
+    for (let [dr, dc] of dirs) {
+      let nr = r + dr, nc = c + dc;
+      if (nr >= 0 && nr <= GRID_SIZE + 1 && nc >= 0 && nc <= GRID_SIZE + 1 && !visited[nr][nc]) {
+        let gr = nr - 1, gc = nc - 1;
+        let isWalkable = (gr < 0 || gr >= GRID_SIZE || gc < 0 || gc >= GRID_SIZE || grid[gr][gc] === -1);
+        if (isWalkable) { visited[nr][nc] = true; parent[nr][nc] = new Array(r, c); q.push(new Array(nr, nc)); }
+      }
+    }
+  }
+  let path = [];
+  if (endNode) {
+    let curr = endNode;
+    while (curr) {
+      path.unshift({ x: offsetX + (curr[1] - 1 + 0.5) * cellSize, y: offsetY + (curr[0] - 1 + 0.5) * cellSize });
+      curr = parent[curr[0]][curr[1]];
+    }
+  }
+  path.push({ x: offsetX + (tc + 0.5) * cellSize, y: offsetY + (tr + 0.5) * cellSize });
+  return path;
+}
 function initDefaultLevel() {
   palette = new Array(
-    { rgb: new Array(241, 196, 15), hex: '#f1c40f' }, { rgb: new Array(44, 62, 80), hex: '#2c3e50' },
-    { rgb: new Array(231, 76, 60), hex: '#e74c3c' }, { rgb: new Array(230, 126, 34), hex: '#e67e22' }
+    { rgb: new Array(255, 211, 42), hex: '#ffd32a' }, { rgb: new Array(47, 53, 66), hex: '#2f3542' },
+    { rgb: new Array(255, 71, 87), hex: '#ff4757' }, { rgb: new Array(255, 165, 2), hex: '#ffa502' }
   );
   let g = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(-1));
-  for (let r = 10; r < 40; r++) for (let c = 10; c < 38; c++) {
-    let dist = Math.hypot(r - 25, c - 23.5);
-    if (dist < 14) g[r][c] = dist > 11.5 ? 3 : 0;
+  for (let r = 8; r < 30; r++) for (let c = 8; c < 28; c++) {
+    let dist = Math.hypot(r - 19, c - 17.5);
+    if (dist < 10.5) g[r][c] = dist > 8.5 ? 3 : 0;
   }
-  for (let i = 0; i < 10; i++) {
-    g[4+i][8+i] = i < 4 ? 1 : 0; g[5+i][8+i] = i < 4 ? 1 : 0;
-    g[4+i][39-i] = i < 4 ? 1 : 0; g[5+i][39-i] = i < 4 ? 1 : 0;
+  for (let i = 0; i < 8; i++) {
+    g[3+i][6+i] = i < 3 ? 1 : 0; g[4+i][6+i] = i < 3 ? 1 : 0;
+    g[3+i][29-i] = i < 3 ? 1 : 0; g[4+i][29-i] = i < 3 ? 1 : 0;
   }
-  g[21][18] = 1; g[21][29] = 1; g[27][15] = 2; g[27][32] = 2;
+  g[16][13] = 1; g[16][22] = 1; g[20][11] = 2; g[20][24] = 2;
   setupLevelFromGrid(g);
 }
+
 fileInput.addEventListener('change', (e) => {
   const file = e.target.files[0]; if (!file) return;
   const img = new Image();
   img.onload = () => {
     const tc = document.createElement('canvas'); tc.width = GRID_SIZE; tc.height = GRID_SIZE;
     const tCtx = tc.getContext('2d'), minS = Math.min(img.width, img.height);
-    tCtx.filter = 'contrast(1.18) saturate(1.22)';
+    tCtx.filter = 'contrast(1.22) saturate(1.32)';
     tCtx.drawImage(img, (img.width - minS)/2, (img.height - minS)/2, minS, minS, 0, 0, GRID_SIZE, GRID_SIZE);
     const data = tCtx.getImageData(0, 0, GRID_SIZE, GRID_SIZE).data;
     let raw = [];
     for (let i = 0; i < data.length; i += 4) if (data[i+3] > 128) raw.push(new Array(data[i], data[i+1], data[i+2]));
-    palette = extractPalette(raw, 12);
+    palette = extractPalette(raw, 10);
     let g = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(-1));
     for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) {
       let idx = (r * GRID_SIZE + c) * 4;
@@ -183,14 +226,14 @@ fileInput.addEventListener('change', (e) => {
 function setupLevelFromGrid(sourceGrid) {
   initialGrid = sourceGrid.map(r => [...r]);
   let sim = sourceGrid.map(r => [...r]), ordered = [], safety = 0;
-  while (safety++ < 1200) {
+  while (safety++ < 1000) {
     let exp = Array.from({ length: palette.length }, () => []), hasAny = false;
     for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++)
       if (sim[r][c] >= 0) { hasAny = true; if (isExposed(r, c, sim)) exp[sim[r][c]].push({ r, c }); }
     if (!hasAny) break;
     let best = 0, max = 0;
     exp.forEach((l, i) => { if (l.length > max) { max = l.length; best = i; } });
-    let take = Math.min(max, Math.floor(Math.random() * 20) + 18);
+    let take = Math.min(max, Math.floor(Math.random() * 16) + 14);
     exp[best].slice(0, take).forEach(p => sim[p.r][p.c] = -1);
     ordered.push({ colorIdx: best, count: take });
   }
@@ -201,7 +244,9 @@ function setupLevelFromGrid(sourceGrid) {
 
 function restartCurrent() {
   overlay.style.display = 'none'; isGameOver = false; ants = []; dock = [];
-  grid = initialGrid.map(r => [...r]); queues = initialQueues.map(col => col.map(item => ({ ...item }))); renderUI();
+  grid = initialGrid.map(r => [...r]);
+  lockedColor = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(-1));
+  queues = initialQueues.map(col => col.map(item => ({ ...item }))); renderUI();
 }
 
 function renderUI() {
@@ -225,11 +270,12 @@ function processDockAnts() {
     if (cr.count <= 0) return;
     let targets = [];
     for (let r = GRID_SIZE - 1; r >= 0; r--) for (let c = 0; c < GRID_SIZE; c++) if (grid[r][c] === cr.colorIdx && isExposed(r, c)) targets.push({ r, c });
-    targets.sort((a, b) => b.r - a.r);
+    targets.sort((a, b) => b.r - a.r || Math.abs(a.c - GRID_SIZE/2) - Math.abs(b.c - GRID_SIZE/2));
     let take = targets.slice(0, cr.count);
     take.forEach((t, i) => {
-      grid[t.r][t.c] = -2;
-      ants.push({ x: canvas.width/2 + (Math.random()*70-35), y: canvas.height-5, tr: t.r, tc: t.c, ci: cr.colorIdx, st: 'to', delay: i*6, girl: Math.random() > 0.5 });
+      grid[t.r][t.c] = -2; lockedColor[t.r][t.c] = cr.colorIdx;
+      let path = findPerimeterPath(t.r, t.c);
+      ants.push({ x: canvas.width/2, y: canvas.height+10, tr: t.r, tc: t.c, ci: cr.colorIdx, st: 'to', path, stepIdx: 0, delay: i*9, girl: i%2===1 });
     });
     cr.count -= take.length;
   });
@@ -239,25 +285,36 @@ function processDockAnts() {
 function checkState() {
   if (isGameOver) return;
   let rem = grid.flat().filter(v => v >= 0 || v === -2).length;
-  if (rem === 0 && ants.length === 0) { isGameOver = true; document.getElementById('ov-title').innerText = '🎉 BB搬運大成功！'; document.getElementById('ov-desc').innerText = '所有像素方塊已經搬空！'; overlay.style.display = 'flex'; }
+  if (rem === 0 && ants.length === 0) { isGameOver = true; document.getElementById('ov-title').innerText = '🎉 BB積木大成功！'; document.getElementById('ov-desc').innerText = '所有積木已經整齊搬空！'; overlay.style.display = 'flex'; }
   else if (dock.length >= DOCK_MAX && ants.length === 0 && !dock.some(cr => grid.some((row, r) => row.some((v, c) => v === cr.colorIdx && isExposed(r, c))))) {
     isGameOver = true; document.getElementById('ov-title').innerText = '💀 暫存區已滿！'; document.getElementById('ov-desc').innerText = '外圍無對應顏色，試下調整撳箱次序！'; overlay.style.display = 'flex';
   }
 }
 
+function drawBlock(x, y, size, hex, isTarget) {
+  ctx.fillStyle = hex; ctx.fillRect(x + 0.5, y + 0.5, size - 1, size - 1);
+  ctx.fillStyle = 'rgba(255,255,255,0.42)'; ctx.fillRect(x + 1, y + 1, size - 2, 2); // 頂部高光
+  ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(x + 1, y + size - 3, size - 2, 2); // 底部陰影
+  ctx.strokeStyle = 'rgba(60,30,10,0.35)'; ctx.lineWidth = 0.8; ctx.strokeRect(x + 0.5, y + 0.5, size - 1, size - 1); // 積木外框
+  if (isTarget) {
+    let pulse = 0.5 + 0.5 * Math.sin(Date.now() * 0.015);
+    ctx.strokeStyle = `rgba(255,255,255,${0.5 + pulse*0.5})`; ctx.lineWidth = 1.8; ctx.strokeRect(x + 1, y + 1, size - 2, size - 2);
+  }
+}
+
 function drawBaby(b) {
-  let step = Math.sin(Date.now() * 0.015 * speedMult + b.tr), y = b.y + Math.abs(step) * -3;
-  ctx.fillStyle = '#ffe0bd'; ctx.fillRect(b.x - 5, y + 12 + step*2, 4, 5); ctx.fillRect(b.x + 1, y + 12 - step*2, 4, 5); // 郁動腳仔
-  ctx.fillStyle = b.girl ? '#ff7597' : '#4aa3df'; ctx.beginPath(); ctx.arc(b.x, y + 6, 8.5, 0, Math.PI * 2); ctx.fill(); // 大身仔
-  ctx.fillStyle = '#ffe0bd'; ctx.beginPath(); ctx.arc(b.x, y - 5, 10, 0, Math.PI * 2); ctx.fill(); // 大頭仔
-  ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 1; ctx.stroke();
-  ctx.fillStyle = '#ff8fa3'; ctx.beginPath(); ctx.arc(b.x - 6, y - 4, 2.2, 0, Math.PI*2); ctx.arc(b.x + 6, y - 4, 2.2, 0, Math.PI*2); ctx.fill(); // 紅面珠墩
-  ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(b.x - 3.5, y - 6, 1.5, 0, Math.PI*2); ctx.arc(b.x + 3.5, y - 6, 1.5, 0, Math.PI*2); ctx.fill(); // 圓眼仔
-  if (b.girl) { ctx.fillStyle = '#ff1e7a'; ctx.fillRect(b.x - 6, y - 16.5, 12, 4.5); } // 大蝴蝶結
-  else { ctx.strokeStyle = '#4a2e16'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(b.x, y - 15); ctx.quadraticCurveTo(b.x + 5, y - 20, b.x + 2, y - 22); ctx.stroke(); } // 呆毛
+  let step = Math.sin(Date.now() * 0.016 * speedMult + b.delay), y = b.y + Math.abs(step) * -2.5;
+  ctx.fillStyle = '#ffe0bd'; ctx.fillRect(b.x - 4.5, y + 10 + step*2, 3.5, 4.5); ctx.fillRect(b.x + 1, y + 10 - step*2, 3.5, 4.5);
+  ctx.fillStyle = b.girl ? '#ff6b81' : '#1e90ff'; ctx.beginPath(); ctx.arc(b.x, y + 5, 7.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#ffe0bd'; ctx.beginPath(); ctx.arc(b.x, y - 4.5, 8.8, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(80,40,10,0.35)'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = '#ff7eb3'; ctx.beginPath(); ctx.arc(b.x - 5.2, y - 3.5, 2, 0, Math.PI*2); ctx.arc(b.x + 5.2, y - 3.5, 2, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(b.x - 3, y - 5.5, 1.3, 0, Math.PI*2); ctx.arc(b.x + 3, y - 5.5, 1.3, 0, Math.PI*2); ctx.fill();
+  if (b.girl) { ctx.fillStyle = '#ff1e7a'; ctx.fillRect(b.x - 5, y - 14.5, 10, 4); }
+  else { ctx.strokeStyle = '#4a2e16'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(b.x, y - 13); ctx.quadraticCurveTo(b.x + 4, y - 18, b.x + 1.5, y - 19.5); ctx.stroke(); }
   if (b.st === 'back') {
-    ctx.strokeStyle = '#ffe0bd'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(b.x - 7, y + 2); ctx.lineTo(b.x - 8, y - 16); ctx.moveTo(b.x + 7, y + 2); ctx.lineTo(b.x + 8, y - 16); ctx.stroke(); // 舉高雙手
-    ctx.fillStyle = palette[b.ci].hex; ctx.fillRect(b.x - 7.5, y - 28, 15, 15); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.strokeRect(b.x - 7.5, y - 28, 15, 15); // 大粒方塊
+    ctx.strokeStyle = '#ffe0bd'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(b.x - 6, y + 1); ctx.lineTo(b.x - 7, y - 14); ctx.moveTo(b.x + 6, y + 1); ctx.lineTo(b.x + 7, y - 14); ctx.stroke();
+    drawBlock(b.x - 6.5, y - 25, 13, palette[b.ci].hex, false);
   }
 }
 
@@ -265,17 +322,22 @@ function loop() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) {
     let v = grid[r][c], x = offsetX + c * cellSize, y = offsetY + r * cellSize;
-    if (v >= 0 || v === -2) { ctx.fillStyle = v >= 0 ? palette[v].hex : '#dcdde1'; ctx.fillRect(x, y, cellSize, cellSize); }
+    if (v >= 0) drawBlock(x, y, cellSize, palette[v].hex, false);
+    else if (v === -2) drawBlock(x, y, cellSize, palette[lockedColor[r][c]].hex, true);
   }
   let recheck = false;
   for (let i = ants.length - 1; i >= 0; i--) {
     let a = ants[i]; if (a.delay > 0) { a.delay -= speedMult; continue; }
-    let dx = (a.st === 'to' ? offsetX + a.tc * cellSize + cellSize/2 : canvas.width/2) - a.x;
-    let dy = (a.st === 'to' ? offsetY + a.tr * cellSize + cellSize/2 : canvas.height+25) - a.y;
-    let dist = Math.hypot(dx, dy), spd = 2.4 * speedMult;
-    if (dist < spd + 3) {
-      if (a.st === 'to') { grid[a.tr][a.tc] = -1; a.st = 'back'; recheck = true; }
-      else { ants.splice(i, 1); recheck = true; continue; }
+    let targetPt = a.st === 'to' ? a.path[a.stepIdx] : (a.stepIdx >= 0 ? a.path[a.stepIdx] : { x: canvas.width/2, y: canvas.height+22 });
+    let dx = targetPt.x - a.x, dy = targetPt.y - a.y, dist = Math.hypot(dx, dy), spd = 2.6 * speedMult;
+    if (dist < spd + 1) {
+      if (a.st === 'to') {
+        if (a.stepIdx < a.path.length - 1) a.stepIdx++;
+        else { grid[a.tr][a.tc] = -1; a.st = 'back'; a.stepIdx = a.path.length - 2; recheck = true; }
+      } else {
+        if (a.stepIdx >= 0) a.stepIdx--;
+        else { ants.splice(i, 1); recheck = true; continue; }
+      }
     } else { a.x += (dx/dist)*spd; a.y += (dy/dist)*spd; }
     drawBaby(a);
   }

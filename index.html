@@ -4,59 +4,78 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>BB積木搬運工 4.0</title>
+<title>BB積木搬運工 5.0</title>
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
   body {
-    margin: 0; padding: 0; background: #f7d794; font-family: -apple-system, sans-serif;
+    margin: 0; padding: 0; background: #ffeaa7; font-family: -apple-system, sans-serif;
     display: flex; flex-direction: column; align-items: center; justify-content: space-between;
     height: 100dvh; overflow: hidden; color: #4a3b2c;
   }
   header {
-    width: 100%; padding: 8px 10px; background: #f5cd79; display: flex;
+    width: 100%; padding: 8px 10px; background: #fdcb6e; display: flex;
     justify-content: space-between; align-items: center; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
   }
   h1 { margin: 0; font-size: 15px; color: #593a1a; }
   .btn-group { display: flex; gap: 5px; align-items: center; }
   .btn {
-    background: #ff793f; color: white; border: none; padding: 6px 10px;
+    background: #e17055; color: white; border: none; padding: 6px 10px;
     border-radius: 16px; font-size: 12px; font-weight: bold; cursor: pointer;
-    box-shadow: 0 3px 0 #cd6133;
+    box-shadow: 0 3px 0 #b33939;
   }
   .btn:active { transform: translateY(2px); }
-  #dock-area { width: 100%; max-width: 420px; padding: 6px 12px 0; text-align: center; }
-  .dock-label { font-size: 11px; color: #78532a; margin-bottom: 4px; font-weight: bold; }
-  #dock {
+  #launch-area { width: 100%; max-width: 420px; padding: 6px 12px 0; text-align: center; }
+  .area-label { font-size: 11px; color: #78532a; margin-bottom: 4px; font-weight: bold; }
+  #launch-pad {
     display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
-    background: #e1b16a; padding: 6px; border-radius: 14px; box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);
+    background: #e5b567; padding: 6px; border-radius: 14px; box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);
   }
-  .dock-slot {
-    height: 40px; background: rgba(255,255,255,0.45); border-radius: 9px;
+  .launch-slot {
+    height: 44px; background: rgba(255,255,255,0.55); border-radius: 10px;
     border: 2px dashed #b38442; display: flex; align-items: center; justify-content: center;
+    position: relative;
   }
   #game-area { flex: 1; display: flex; align-items: center; justify-content: center; }
   canvas {
-    background: #fff9ed; border-radius: 16px; border: 4px solid #e1b16a;
-    box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+    background: #ffffff; border-radius: 16px; border: 4px solid #e5b567;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.12);
   }
-  #queues-container {
-    width: 100%; max-width: 420px; padding: 8px 12px 14px; background: #f3c677;
+  #waiting-container {
+    width: 100%; max-width: 420px; padding: 6px 12px 14px; background: #f6c978;
     border-top-left-radius: 22px; border-top-right-radius: 22px;
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; height: 158px;
     box-shadow: 0 -3px 10px rgba(0,0,0,0.1);
   }
+  #queues-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; height: 142px; margin-top: 4px;
+  }
   .queue-col {
-    display: flex; flex-direction: column; gap: 5px; align-items: center;
-    background: rgba(130,80,20,0.12); padding: 5px; border-radius: 12px;
+    display: flex; flex-direction: column; gap: 6px; align-items: center;
+    background: rgba(120,70,15,0.14); padding: 6px; border-radius: 12px;
   }
   .crate {
-    width: 100%; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
-    font-size: 16px; font-weight: 900; color: white; text-shadow: 0 1px 3px rgba(0,0,0,0.85);
-    box-shadow: inset 0 3px 0 rgba(255,255,255,0.45), 0 4px 0 rgba(0,0,0,0.35);
-    border: 2px solid rgba(255,255,255,0.65);
+    width: 100%; height: 46px; border-radius: 11px; display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 900; color: white; text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+    transition: transform 0.12s;
   }
-  .crate.locked { opacity: 0.45; pointer-events: none; height: 30px; font-size: 12px; }
-  .crate.in-dock { height: 100%; font-size: 14px; }
+  .crate.active {
+    cursor: pointer; border: 2.5px solid #fff200;
+    box-shadow: inset 0 3px 0 rgba(255,255,255,0.55), 0 5px 0 rgba(0,0,0,0.4), 0 0 8px rgba(255,242,0,0.6);
+  }
+  .crate.active:active { transform: scale(0.92) translateY(3px); }
+  .crate.locked {
+    width: 88%; height: 28px; font-size: 12px; opacity: 0.42; filter: brightness(0.75);
+    pointer-events: none; border: 1px solid rgba(255,255,255,0.3); box-shadow: 0 2px 0 rgba(0,0,0,0.25);
+  }
+  .crate.in-launch {
+    width: 100%; height: 100%; font-size: 16px; border: 2px solid #ffffff;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.5), 0 3px 0 rgba(0,0,0,0.3);
+  }
+  @keyframes popIn {
+    0% { transform: translateY(70px) scale(0.5); opacity: 0.2; }
+    70% { transform: translateY(-6px) scale(1.12); opacity: 1; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  .fly-anim { animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
   #file-input { display: none; }
   #overlay {
     position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: none;
@@ -66,26 +85,29 @@
 </head>
 <body>
 <header>
-  <h1>🧸 BB積木 4.0</h1>
+  <h1>🧸 BB積木 5.0</h1>
   <div class="btn-group">
-    <button class="btn" id="speed-btn" style="background:#20bf6b;box-shadow:0 3px 0 #0fb9b1;" onclick="toggleSpeed()">1x</button>
-    <button class="btn" style="background:#778ca3;box-shadow:0 3px 0 #4b6584;" onclick="restartCurrent()">重玩</button>
+    <button class="btn" id="speed-btn" style="background:#00b894;box-shadow:0 3px 0 #00896f;" onclick="toggleSpeed()">1x</button>
+    <button class="btn" style="background:#636e72;box-shadow:0 3px 0 #2d3436;" onclick="restartCurrent()">重玩</button>
     <label class="btn" for="file-input">📷 相片</label>
   </div>
   <input type="file" id="file-input" accept="image/*">
 </header>
-<div id="dock-area">
-  <div class="dock-label">暫存區（滿 5 格即失敗，BB 沿外圍通道排隊搬運）</div>
-  <div id="dock">
-    <div class="dock-slot" id="slot-0"></div><div class="dock-slot" id="slot-1"></div>
-    <div class="dock-slot" id="slot-2"></div><div class="dock-slot" id="slot-3"></div>
-    <div class="dock-slot" id="slot-4"></div>
+<div id="launch-area">
+  <div class="area-label">🚀 出發區（最多 5 隊同時出發，搬完先空出一格）</div>
+  <div id="launch-pad">
+    <div class="launch-slot" id="slot-0"></div><div class="launch-slot" id="slot-1"></div>
+    <div class="launch-slot" id="slot-2"></div><div class="launch-slot" id="slot-3"></div>
+    <div class="launch-slot" id="slot-4"></div>
   </div>
 </div>
 <div id="game-area"><canvas id="gameCanvas" width="348" height="348"></canvas></div>
-<div id="queues-container">
-  <div class="queue-col" id="col-0"></div><div class="queue-col" id="col-1"></div>
-  <div class="queue-col" id="col-2"></div><div class="queue-col" id="col-3"></div>
+<div id="waiting-container">
+  <div class="area-label" style="text-align:center;margin:0;">⏳ 等候區（點擊發光亮框方塊跳入出發區）</div>
+  <div id="queues-grid">
+    <div class="queue-col" id="col-0"></div><div class="queue-col" id="col-1"></div>
+    <div class="queue-col" id="col-2"></div><div class="queue-col" id="col-3"></div>
+  </div>
 </div>
 <div id="overlay">
   <h2 id="ov-title">🎉 完成！</h2><p id="ov-desc"></p>
@@ -94,8 +116,8 @@
 <script>
 const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
 const fileInput = document.getElementById('file-input'), overlay = document.getElementById('overlay');
-const GRID_SIZE = 36, DOCK_MAX = 5, NUM_COLS = 4;
-let palette = [], initialGrid = [], initialQueues = [], grid = [], lockedColor = [], queues = [[],[],[],[]], dock = [], ants = [], isGameOver = false;
+const GRID_SIZE = 36, LAUNCH_MAX = 5, NUM_COLS = 4;
+let palette = [], initialGrid = [], initialQueues = [], grid = [], lockedColor = [], queues = [[],[],[],[]], launchSlots = [null,null,null,null,null], ants = [], isGameOver = false;
 let speedMult = 1;
 const cellSize = Math.floor((canvas.width - 28) / GRID_SIZE);
 const offsetX = Math.floor((canvas.width - GRID_SIZE * cellSize) / 2);
@@ -106,13 +128,13 @@ function toggleSpeed() {
   document.getElementById('speed-btn').innerText = speedMult + 'x';
 }
 
-function boostColor(rgb) {
+function brightenColor(rgb) {
   let avg = (rgb[0] + rgb[1] + rgb[2]) / 3;
-  return rgb.map(v => Math.max(0, Math.min(255, Math.round(avg + (v - avg) * 1.38))));
+  return rgb.map(v => Math.max(0, Math.min(255, Math.round((avg + (v - avg) * 1.35) * 1.12 + 12))));
 }
 
 function extractPalette(pixels, k = 10) {
-  if (!pixels.length) return [{ rgb: new Array(231, 76, 60), hex: '#e74c3c' }];
+  if (!pixels.length) return [{ rgb: new Array(255, 118, 117), hex: '#ff7675' }];
   let step = Math.max(1, Math.floor(pixels.length / 500));
   let sample = pixels.filter((_, idx) => idx % step === 0);
   let centroids = Array.from({ length: k }, (_, i) => [...sample[Math.floor((i / k) * sample.length)]]);
@@ -129,7 +151,7 @@ function extractPalette(pixels, k = 10) {
     clusters.forEach((cl, i) => {
       if (cl.length) {
         let s = cl.reduce((a, b) => new Array(a[0]+b[0], a[1]+b[1], a[2]+b[2]), new Array(0, 0, 0));
-        centroids[i] = boostColor(s.map(v => Math.round(v / cl.length)));
+        centroids[i] = brightenColor(s.map(v => Math.round(v / cl.length)));
       }
     });
   }
@@ -151,7 +173,6 @@ function isExposed(r, c, g = grid) {
   return dirs.some(([dr, dc]) => g[r + dr][c + dc] === -1);
 }
 
-// 尋路算法：只沿著外圍及已清空嘅通道（grid === -1）行到目標積木隔離，絕對唔踩過未搬積木
 function findPerimeterPath(tr, tc) {
   let startR = GRID_SIZE, startC = Math.floor(GRID_SIZE / 2);
   let visited = Array.from({ length: GRID_SIZE + 2 }, () => Array(GRID_SIZE + 2).fill(false));
@@ -185,8 +206,8 @@ function findPerimeterPath(tr, tc) {
 }
 function initDefaultLevel() {
   palette = new Array(
-    { rgb: new Array(255, 211, 42), hex: '#ffd32a' }, { rgb: new Array(47, 53, 66), hex: '#2f3542' },
-    { rgb: new Array(255, 71, 87), hex: '#ff4757' }, { rgb: new Array(255, 165, 2), hex: '#ffa502' }
+    { rgb: new Array(255, 220, 60), hex: '#ffdc3c' }, { rgb: new Array(55, 65, 85), hex: '#374155' },
+    { rgb: new Array(255, 85, 100), hex: '#ff5564' }, { rgb: new Array(255, 175, 25), hex: '#ffaf19' }
   );
   let g = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(-1));
   for (let r = 8; r < 30; r++) for (let c = 8; c < 28; c++) {
@@ -207,7 +228,7 @@ fileInput.addEventListener('change', (e) => {
   img.onload = () => {
     const tc = document.createElement('canvas'); tc.width = GRID_SIZE; tc.height = GRID_SIZE;
     const tCtx = tc.getContext('2d'), minS = Math.min(img.width, img.height);
-    tCtx.filter = 'contrast(1.22) saturate(1.32)';
+    tCtx.filter = 'brightness(1.1) contrast(1.15) saturate(1.35)';
     tCtx.drawImage(img, (img.width - minS)/2, (img.height - minS)/2, minS, minS, 0, 0, GRID_SIZE, GRID_SIZE);
     const data = tCtx.getImageData(0, 0, GRID_SIZE, GRID_SIZE).data;
     let raw = [];
@@ -243,62 +264,87 @@ function setupLevelFromGrid(sourceGrid) {
 }
 
 function restartCurrent() {
-  overlay.style.display = 'none'; isGameOver = false; ants = []; dock = [];
+  overlay.style.display = 'none'; isGameOver = false; ants = [];
+  launchSlots = [null, null, null, null, null];
   grid = initialGrid.map(r => [...r]);
   lockedColor = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(-1));
-  queues = initialQueues.map(col => col.map(item => ({ ...item }))); renderUI();
+  queues = initialQueues.map(col => col.map(item => ({ ...item }))); renderUI(-1);
 }
 
-function renderUI() {
-  for (let i = 0; i < DOCK_MAX; i++) {
+function renderUI(justAddedSlot = -1) {
+  for (let i = 0; i < LAUNCH_MAX; i++) {
     const slot = document.getElementById(`slot-${i}`); slot.innerHTML = '';
-    if (dock[i]) { const d = document.createElement('div'); d.className = 'crate in-dock'; d.style.backgroundColor = palette[dock[i].colorIdx].hex; d.innerText = dock[i].count; slot.appendChild(d); }
+    let item = launchSlots[i];
+    if (item) {
+      const d = document.createElement('div');
+      d.className = `crate in-launch ${i === justAddedSlot ? 'fly-anim' : ''}`;
+      d.style.backgroundColor = palette[item.colorIdx].hex;
+      d.innerText = item.count > 0 ? item.count : '🏃';
+      slot.appendChild(d);
+    }
   }
   for (let c = 0; c < NUM_COLS; c++) {
     const colDiv = document.getElementById(`col-${c}`); colDiv.innerHTML = '';
     queues[c].slice(0, 3).forEach((cr, idx) => {
       const d = document.createElement('div'); d.className = `crate ${idx === 0 ? 'active' : 'locked'}`;
       d.style.backgroundColor = palette[cr.colorIdx].hex; d.innerText = cr.count;
-      if (idx === 0) d.onclick = () => { if (!isGameOver && dock.length < DOCK_MAX) { dock.push(queues[c].shift()); renderUI(); processDockAnts(); } };
+      if (idx === 0) d.onclick = () => launchCrate(c);
       colDiv.appendChild(d);
     });
   }
 }
 
-function processDockAnts() {
-  dock.forEach(cr => {
-    if (cr.count <= 0) return;
-    let targets = [];
-    for (let r = GRID_SIZE - 1; r >= 0; r--) for (let c = 0; c < GRID_SIZE; c++) if (grid[r][c] === cr.colorIdx && isExposed(r, c)) targets.push({ r, c });
-    targets.sort((a, b) => b.r - a.r || Math.abs(a.c - GRID_SIZE/2) - Math.abs(b.c - GRID_SIZE/2));
-    let take = targets.slice(0, cr.count);
-    take.forEach((t, i) => {
-      grid[t.r][t.c] = -2; lockedColor[t.r][t.c] = cr.colorIdx;
-      let path = findPerimeterPath(t.r, t.c);
-      ants.push({ x: canvas.width/2, y: canvas.height+10, tr: t.r, tc: t.c, ci: cr.colorIdx, st: 'to', path, stepIdx: 0, delay: i*9, girl: i%2===1 });
-    });
-    cr.count -= take.length;
-  });
-  dock = dock.filter(c => c.count > 0); renderUI(); checkState();
+function launchCrate(colIdx) {
+  if (isGameOver || queues[colIdx].length === 0) return;
+  let freeIdx = launchSlots.findIndex(s => s === null);
+  if (freeIdx === -1) return; // 出發區滿 5 格，必須等其中一隊全部行完返嚟
+  let cr = queues[colIdx].shift();
+  launchSlots[freeIdx] = { colorIdx: cr.colorIdx, count: cr.count, activeAnts: 0 };
+  renderUI(freeIdx);
+  processLaunchSlots();
+}
+
+function processLaunchSlots() {
+  for (let sIdx = 0; sIdx < LAUNCH_MAX; sIdx++) {
+    let slot = launchSlots[sIdx];
+    if (!slot) continue;
+    if (slot.count > 0) {
+      let targets = [];
+      for (let r = GRID_SIZE - 1; r >= 0; r--) for (let c = 0; c < GRID_SIZE; c++) if (grid[r][c] === slot.colorIdx && isExposed(r, c)) targets.push({ r, c });
+      targets.sort((a, b) => b.r - a.r || Math.abs(a.c - GRID_SIZE/2) - Math.abs(b.c - GRID_SIZE/2));
+      let take = targets.slice(0, slot.count);
+      take.forEach((t, i) => {
+        grid[t.r][t.c] = -2; lockedColor[t.r][t.c] = slot.colorIdx; slot.activeAnts++;
+        let path = findPerimeterPath(t.r, t.c);
+        ants.push({ x: canvas.width/2, y: canvas.height+10, tr: t.r, tc: t.c, ci: slot.colorIdx, slotIdx: sIdx, st: 'to', path, stepIdx: 0, delay: i*9, girl: i%2===1 });
+      });
+      slot.count -= take.length;
+    }
+    // 只有當剩餘數量為 0 且該隊所有 BB 全部行完折返（activeAnts === 0），先清空呢一格出發區！
+    if (slot.count === 0 && slot.activeAnts === 0) launchSlots[sIdx] = null;
+  }
+  renderUI(-1); checkState();
 }
 
 function checkState() {
   if (isGameOver) return;
   let rem = grid.flat().filter(v => v >= 0 || v === -2).length;
   if (rem === 0 && ants.length === 0) { isGameOver = true; document.getElementById('ov-title').innerText = '🎉 BB積木大成功！'; document.getElementById('ov-desc').innerText = '所有積木已經整齊搬空！'; overlay.style.display = 'flex'; }
-  else if (dock.length >= DOCK_MAX && ants.length === 0 && !dock.some(cr => grid.some((row, r) => row.some((v, c) => v === cr.colorIdx && isExposed(r, c))))) {
-    isGameOver = true; document.getElementById('ov-title').innerText = '💀 暫存區已滿！'; document.getElementById('ov-desc').innerText = '外圍無對應顏色，試下調整撳箱次序！'; overlay.style.display = 'flex';
+  else if (launchSlots.every(s => s !== null) && ants.length === 0) {
+    let canMove = launchSlots.some(s => s.count > 0 && grid.some((row, r) => row.some((v, c) => v === s.colorIdx && isExposed(r, c))));
+    if (!canMove) {
+      isGameOver = true; document.getElementById('ov-title').innerText = '💀 出發區已滿！'; document.getElementById('ov-desc').innerText = '5 格出發區全部卡住，試下調整出發次序！'; overlay.style.display = 'flex';
+    }
   }
 }
 
 function drawBlock(x, y, size, hex, isTarget) {
-  ctx.fillStyle = hex; ctx.fillRect(x + 0.5, y + 0.5, size - 1, size - 1);
-  ctx.fillStyle = 'rgba(255,255,255,0.42)'; ctx.fillRect(x + 1, y + 1, size - 2, 2); // 頂部高光
-  ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(x + 1, y + size - 3, size - 2, 2); // 底部陰影
-  ctx.strokeStyle = 'rgba(60,30,10,0.35)'; ctx.lineWidth = 0.8; ctx.strokeRect(x + 0.5, y + 0.5, size - 1, size - 1); // 積木外框
+  ctx.fillStyle = hex; ctx.fillRect(x, y, size, size);
+  ctx.fillStyle = 'rgba(255,255,255,0.32)'; ctx.fillRect(x + 0.5, y + 0.5, size - 1, 1.5); // 輕薄頂部高光
+  ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 0.6; ctx.strokeRect(x + 0.3, y + 0.3, size - 0.6, size - 0.6); // 輕薄亮邊
   if (isTarget) {
     let pulse = 0.5 + 0.5 * Math.sin(Date.now() * 0.015);
-    ctx.strokeStyle = `rgba(255,255,255,${0.5 + pulse*0.5})`; ctx.lineWidth = 1.8; ctx.strokeRect(x + 1, y + 1, size - 2, size - 2);
+    ctx.strokeStyle = `rgba(255,255,255,${0.6 + pulse*0.4})`; ctx.lineWidth = 1.8; ctx.strokeRect(x + 1, y + 1, size - 2, size - 2);
   }
 }
 
@@ -336,12 +382,15 @@ function loop() {
         else { grid[a.tr][a.tc] = -1; a.st = 'back'; a.stepIdx = a.path.length - 2; recheck = true; }
       } else {
         if (a.stepIdx >= 0) a.stepIdx--;
-        else { ants.splice(i, 1); recheck = true; continue; }
+        else {
+          if (launchSlots[a.slotIdx]) launchSlots[a.slotIdx].activeAnts--;
+          ants.splice(i, 1); recheck = true; continue;
+        }
       }
     } else { a.x += (dx/dist)*spd; a.y += (dy/dist)*spd; }
     drawBaby(a);
   }
-  if (recheck) processDockAnts();
+  if (recheck) processLaunchSlots();
   requestAnimationFrame(loop);
 }
 initDefaultLevel(); loop();

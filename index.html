@@ -175,53 +175,6 @@ fileInput.addEventListener('change', (e) => {
   img.src = URL.createObjectURL(file);
 });
 
-function isExposed(r, c, g = grid) {
-  if (r === 0 || r === GRID_SIZE - 1 || c === 0 || c === GRID_SIZE - 1) return true;
-  return [[-1,0],[1,0],[0,-1],[0,1]].some(([dr, dc]) => g[r + dr][c + dc] === -1);
-}
-
-function initDefaultLevel() {
-  palette = [
-    { rgb:, hex: '#f1c40f' }, { rgb:, hex: '#2c3e50' },
-    { rgb:, hex: '#e74c3c' }, { rgb:, hex: '#e67e22' }
-  ];
-  let g = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(-1));
-  for (let r = 6; r < 24; r++) {
-    for (let c = 6; c < 22; c++) {
-      let dist = Math.hypot(r - 15, c - 13.5);
-      if (dist < 8.5) g[r][c] = dist > 7 ? 3 : 0;
-    }
-  }
-  for (let i = 0; i < 6; i++) {
-    g[2+i][5+i] = i < 2 ? 1 : 0; g[2+i][22-i] = i < 2 ? 1 : 0;
-  }
-  g[13][10] = 1; g[13][17] = 1; g[16][8] = 2; g[16][19] = 2;
-  setupLevelFromGrid(g);
-}
-
-fileInput.addEventListener('change', (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const img = new Image();
-  img.onload = () => {
-    const tc = document.createElement('canvas'); tc.width = GRID_SIZE; tc.height = GRID_SIZE;
-    const tCtx = tc.getContext('2d'), minS = Math.min(img.width, img.height);
-    tCtx.drawImage(img, (img.width - minS)/2, (img.height - minS)/2, minS, minS, 0, 0, GRID_SIZE, GRID_SIZE);
-    const data = tCtx.getImageData(0, 0, GRID_SIZE, GRID_SIZE).data;
-    let raw = [];
-    for (let i = 0; i < data.length; i += 4) if (data[i+3] > 128) raw.push([data[i], data[i+1], data[i+2]]);
-    palette = extractPalette(raw, 6);
-    let g = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(-1));
-    for (let r = 0; r < GRID_SIZE; r++) {
-      for (let c = 0; c < GRID_SIZE; c++) {
-        let idx = (r * GRID_SIZE + c) * 4;
-        if (data[idx+3] > 128) g[r][c] = closestColorIndex(data[idx], data[idx+1], data[idx+2]);
-      }
-    }
-    setupLevelFromGrid(g);
-  };
-  img.src = URL.createObjectURL(file);
-});
 function setupLevelFromGrid(sourceGrid) {
   initialGrid = sourceGrid.map(r => [...r]);
   let sim = sourceGrid.map(r => [...r]), ordered = [], safety = 0;

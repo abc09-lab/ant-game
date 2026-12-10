@@ -4,8 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>螞蟻像素搬運工</title>
+<title>螞蟻像素搬運工 2.0</title>
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
   body {
@@ -14,298 +13,274 @@
     height: 100dvh; overflow: hidden; color: #4a3b2c;
   }
   header {
-    width: 100%; padding: 12px 16px; background: #f3e5ab; display: flex;
+    width: 100%; padding: 10px 14px; background: #f3e5ab; display: flex;
     justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1);
   }
-  h1 { margin: 0; font-size: 18px; }
+  h1 { margin: 0; font-size: 16px; }
   .btn {
-    background: #ff8c00; color: white; border: none; padding: 8px 14px;
-    border-radius: 20px; font-size: 14px; font-weight: bold; cursor: pointer;
+    background: #ff8c00; color: white; border: none; padding: 7px 12px;
+    border-radius: 18px; font-size: 13px; font-weight: bold; cursor: pointer;
     box-shadow: 0 3px 0 #cc7000;
   }
-  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #cc7000; }
-  #game-area {
-    position: relative; flex: 1; width: 100%; max-width: 450px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  #dock-area { width: 100%; max-width: 420px; padding: 6px 12px 0; text-align: center; }
+  .dock-label { font-size: 11px; color: #8c7355; margin-bottom: 4px; font-weight: bold; }
+  #dock {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+    background: #e6d5b8; padding: 6px; border-radius: 12px;
   }
-  canvas {
-    background: #fffdf7; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    touch-action: none;
+  .dock-slot {
+    height: 42px; background: rgba(255,255,255,0.4); border-radius: 8px;
+    border: 2px dashed #c4b092; display: flex; align-items: center; justify-content: center;
   }
-  #controls {
-    width: 100%; max-width: 450px; padding: 12px; background: #eee0c9;
+  #game-area { flex: 1; display: flex; align-items: center; justify-content: center; }
+  canvas { background: #fffdf7; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+  #queues-container {
+    width: 100%; max-width: 420px; padding: 10px 12px 16px; background: #eee0c9;
     border-top-left-radius: 20px; border-top-right-radius: 20px;
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
-    min-height: 140px; align-content: center;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; height: 165px;
+  }
+  .queue-col {
+    display: flex; flex-direction: column; gap: 5px; align-items: center;
+    background: rgba(0,0,0,0.04); padding: 5px; border-radius: 10px;
   }
   .crate {
-    height: 56px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
-    font-size: 20px; font-weight: 900; color: white; text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
-    box-shadow: 0 4px 0 rgba(0,0,0,0.25); cursor: pointer; transition: transform 0.1s;
-    border: 2px solid rgba(255,255,255,0.4);
+    width: 100%; height: 44px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+    font-size: 17px; font-weight: 900; color: white; text-shadow: 0 1px 3px rgba(0,0,0,0.7);
+    box-shadow: 0 3px 0 rgba(0,0,0,0.3); border: 2px solid rgba(255,255,255,0.5);
   }
-  .crate:active { transform: scale(0.95); }
+  .crate.locked { opacity: 0.4; pointer-events: none; height: 32px; font-size: 13px; }
+  .crate.in-dock { height: 100%; font-size: 15px; }
   #file-input { display: none; }
   #overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none;
-    flex-direction: column; align-items: center; justify-content: center; color: white; z-index: 10;
+    position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none;
+    flex-direction: column; align-items: center; justify-content: center; color: white; z-index: 20;
   }
-  #overlay h2 { font-size: 32px; margin-bottom: 10px; }
 </style>
 </head>
 <body>
-
 <header>
-  <h1>🐜 螞蟻像素搬運工</h1>
-  <label class="btn" for="file-input">📷 上載相片</label>
+  <h1>🐜 螞蟻像素 2.0</h1>
+  <div>
+    <button class="btn" style="background:#7f8c8d;box-shadow:0 3px 0 #555;" onclick="restartCurrent()">重玩</button>
+    <label class="btn" for="file-input">📷 上載相片</label>
+  </div>
   <input type="file" id="file-input" accept="image/*">
 </header>
-
-<div id="game-area">
-  <canvas id="gameCanvas" width="360" height="420"></canvas>
+<div id="dock-area">
+  <div class="dock-label">暫存區（滿 5 格即失敗，只搬外露方塊）</div>
+  <div id="dock">
+    <div class="dock-slot" id="slot-0"></div><div class="dock-slot" id="slot-1"></div>
+    <div class="dock-slot" id="slot-2"></div><div class="dock-slot" id="slot-3"></div>
+    <div class="dock-slot" id="slot-4"></div>
+  </div>
 </div>
-
-<div id="controls"></div>
-
+<div id="game-area"><canvas id="gameCanvas" width="340" height="340"></canvas></div>
+<div id="queues-container">
+  <div class="queue-col" id="col-0"></div><div class="queue-col" id="col-1"></div>
+  <div class="queue-col" id="col-2"></div><div class="queue-col" id="col-3"></div>
+</div>
 <div id="overlay">
-  <h2>🎉 搬運完成！</h2>
-  <p>所有像素方塊已經清空！</p>
-  <button class="btn" onclick="initDefaultLevel()">再玩一局</button>
+  <h2 id="ov-title">🎉 完成！</h2><p id="ov-desc"></p>
+  <button class="btn" onclick="restartCurrent()">再挑戰</button>
 </div>
-
 <script>
-const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
-const controls = document.getElementById('controls');
-const fileInput = document.getElementById('file-input');
-const overlay = document.getElementById('overlay');
+const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
+const fileInput = document.getElementById('file-input'), overlay = document.getElementById('overlay');
+const GRID_SIZE = 28, DOCK_MAX = 5, NUM_COLS = 4;
+let palette = [], initialGrid = [], initialQueues = [], grid = [], queues = [[],[],[],[]], dock = [], ants = [], isGameOver = false;
+const cellSize = Math.floor((canvas.width - 16) / GRID_SIZE);
+const offsetX = Math.floor((canvas.width - GRID_SIZE * cellSize) / 2);
+const offsetY = Math.floor((canvas.height - GRID_SIZE * cellSize) / 2);
 
-const GRID_SIZE = 16; // 16x16 像素網格
-const PALETTE = [
-  { name: '紅', hex: '#e74c3c', rgb: [231, 76, 60] },
-  { name: '藍', hex: '#3498db', rgb: [52, 152, 219] },
-  { name: '黃', hex: '#f1c40f', rgb: [241, 196, 15] },
-  { name: '綠', hex: '#2ecc71', rgb: [46, 204, 113] },
-  { name: '紫', hex: '#9b59b6', rgb: [155, 89, 182] },
-  { name: '橙', hex: '#e67e22', rgb: [230, 126, 34] }
-];
-
-let grid = []; // 儲存每個像素的顏色索引 (-1 代表已清空)
-let crates = []; // 下方方塊道具
-let ants = []; // 移動中的小螞蟻
-let cellSize = 18;
-let offsetX = (canvas.width - GRID_SIZE * cellSize) / 2;
-let offsetY = 20;
-
-// 尋找最接近的調色盤顏色
-function closestColor(r, g, b) {
-  let minDist = Infinity, bestIdx = 0;
-  PALETTE.forEach((c, idx) => {
-    let d = Math.hypot(r - c.rgb[0], g - c.rgb[1], b - c.rgb[2]);
-    if (d < minDist) { minDist = d; bestIdx = idx; }
-  });
-  return bestIdx;
+function extractPalette(pixels, k = 6) {
+  if (!pixels.length) return [{ rgb:, hex: '#e74c3c' }];
+  let centroids = Array.from({ length: k }, (_, i) => [...pixels[Math.floor((i / k) * pixels.length)]]);
+  for (let iter = 0; iter < 8; iter++) {
+    let clusters = Array.from({ length: k }, () => []);
+    for (let p of pixels) {
+      let minDist = Infinity, best = 0;
+      centroids.forEach((c, i) => {
+        let d = (p[0]-c[0])**2 + (p[1]-c[1])**2 + (p[2]-c[2])**2;
+        if (d < minDist) { minDist = d; best = i; }
+      });
+      clusters[best].push(p);
+    }
+    clusters.forEach((cl, i) => {
+      if (cl.length) {
+        let s = cl.reduce((a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]], [0, 0, 0]);
+        centroids[i] = s.map(v => Math.round(v / cl.length));
+      }
+    });
+  }
+  return centroids.map(rgb => ({ rgb, hex: `rgb(${rgb[0]},${rgb[1]},${rgb[2]})` }));
 }
 
-// 預設關卡（心形圖案）
+function closestColorIndex(r, g, b) {
+  let minDist = Infinity, best = 0;
+  palette.forEach((c, i) => {
+    let d = (r - c.rgb[0])**2 + (g - c.rgb[1])**2 + (b - c.rgb[2])**2;
+    if (d < minDist) { minDist = d; best = i; }
+  });
+  return best;
+}
+
+function isExposed(r, c, g = grid) {
+  if (r === 0 || r === GRID_SIZE - 1 || c === 0 || c === GRID_SIZE - 1) return true;
+  return [[-1,0],[1,0],[0,-1],[0,1]].some(([dr, dc]) => g[r + dr][c + dc] === -1);
+}
+
 function initDefaultLevel() {
-  overlay.style.display = 'none';
-  ants = [];
-  grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(-1));
-  const heart = [
-    "0000000000000000",
-    "0011100000111000",
-    "0122210001222100",
-    "1222221012222210",
-    "1223222122222210",
-    "1222222222222210",
-    "0122222222222100",
-    "0012222222221000",
-    "0001222222210000",
-    "0000122222100000",
-    "0000012221000000",
-    "0000001210000000",
-    "0000000100000000"
+  palette = [
+    { rgb:, hex: '#f1c40f' }, { rgb:, hex: '#2c3e50' },
+    { rgb:, hex: '#e74c3c' }, { rgb:, hex: '#e67e22' }
   ];
-  for (let r = 0; r < heart.length; r++) {
-    for (let c = 0; c < GRID_SIZE; c++) {
-      let val = parseInt(heart[r][c]);
-      if (val > 0) grid[r + 1][c] = val - 1;
+  let g = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(-1));
+  for (let r = 6; r < 24; r++) {
+    for (let c = 6; c < 22; c++) {
+      let dist = Math.hypot(r - 15, c - 13.5);
+      if (dist < 8.5) g[r][c] = dist > 7 ? 3 : 0;
     }
   }
-  generateCratesFromGrid();
+  for (let i = 0; i < 6; i++) {
+    g[2+i][5+i] = i < 2 ? 1 : 0; g[2+i][22-i] = i < 2 ? 1 : 0;
+  }
+  g[13][10] = 1; g[13][17] = 1; g[16][8] = 2; g[16][19] = 2;
+  setupLevelFromGrid(g);
 }
 
-// 處理上載相片並像素化
 fileInput.addEventListener('change', (e) => {
   const file = e.target.files[0];
   if (!file) return;
   const img = new Image();
   img.onload = () => {
-    overlay.style.display = 'none';
-    ants = [];
-    const tempCanvas = document.createElement('canvas');
-    tempCanvas.width = GRID_SIZE;
-    tempCanvas.height = GRID_SIZE;
-    const tCtx = tempCanvas.getContext('2d');
-    tCtx.drawImage(img, 0, 0, GRID_SIZE, GRID_SIZE);
-    const imgData = tCtx.getImageData(0, 0, GRID_SIZE, GRID_SIZE).data;
-
-    grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(-1));
+    const tc = document.createElement('canvas'); tc.width = GRID_SIZE; tc.height = GRID_SIZE;
+    const tCtx = tc.getContext('2d'), minS = Math.min(img.width, img.height);
+    tCtx.drawImage(img, (img.width - minS)/2, (img.height - minS)/2, minS, minS, 0, 0, GRID_SIZE, GRID_SIZE);
+    const data = tCtx.getImageData(0, 0, GRID_SIZE, GRID_SIZE).data;
+    let raw = [];
+    for (let i = 0; i < data.length; i += 4) if (data[i+3] > 128) raw.push([data[i], data[i+1], data[i+2]]);
+    palette = extractPalette(raw, 6);
+    let g = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(-1));
     for (let r = 0; r < GRID_SIZE; r++) {
       for (let c = 0; c < GRID_SIZE; c++) {
         let idx = (r * GRID_SIZE + c) * 4;
-        if (imgData[idx + 3] > 128) { // 忽略透明背景
-          grid[r][c] = closestColor(imgData[idx], imgData[idx + 1], imgData[idx + 2]);
-        }
+        if (data[idx+3] > 128) g[r][c] = closestColorIndex(data[idx], data[idx+1], data[idx+2]);
       }
     }
-    generateCratesFromGrid();
+    setupLevelFromGrid(g);
   };
   img.src = URL.createObjectURL(file);
 });
-
-// 根據畫面上方方塊數量自動生成下方數字方塊
-function generateCratesFromGrid() {
-  let counts = Array(PALETTE.length).fill(0);
-  for (let r = 0; r < GRID_SIZE; r++) {
-    for (let c = 0; c < GRID_SIZE; c++) {
-      if (grid[r][c] !== -1) counts[grid[r][c]]++;
-    }
-  }
-  crates = [];
-  counts.forEach((total, colorIdx) => {
-    while (total > 0) {
-      let chunk = Math.min(total, Math.floor(Math.random() * 12) + 8);
-      crates.push({ colorIdx, count: chunk });
-      total -= chunk;
-    }
-  });
-  crates.sort(() => Math.random() - 0.5); // 洗牌打亂
-  renderControls();
-}
-
-// 渲染下方數字方塊按鈕
-function renderControls() {
-  controls.innerHTML = '';
-  // 每次最多顯示前 6 個方塊，模擬排隊機制
-  crates.slice(0, 6).forEach((crate, index) => {
-    const div = document.createElement('div');
-    div.className = 'crate';
-    div.style.backgroundColor = PALETTE[crate.colorIdx].hex;
-    div.innerText = crate.count;
-    div.onclick = () => deployAnts(index);
-    controls.appendChild(div);
-  });
-}
-
-// 派出螞蟻搬走對應顏色方塊
-function deployAnts(crateIndex) {
-  const crate = crates[crateIndex];
-  if (!crate || crate.count <= 0) return;
-
-  // 尋找最外圍（優先底部）的同色方塊
-  let targets = [];
-  for (let r = GRID_SIZE - 1; r >= 0; r--) {
-    for (let c = 0; c < GRID_SIZE; c++) {
-      if (grid[r][c] === crate.colorIdx) {
-        targets.push({ r, c });
-        if (targets.length >= crate.count) break;
+function setupLevelFromGrid(sourceGrid) {
+  initialGrid = sourceGrid.map(r => [...r]);
+  let sim = sourceGrid.map(r => [...r]), ordered = [], safety = 0;
+  while (safety++ < 500) {
+    let exp = Array.from({ length: palette.length }, () => []), hasAny = false;
+    for (let r = 0; r < GRID_SIZE; r++) {
+      for (let c = 0; c < GRID_SIZE; c++) {
+        if (sim[r][c] >= 0) { hasAny = true; if (isExposed(r, c, sim)) exp[sim[r][c]].push({ r, c }); }
       }
     }
-    if (targets.length >= crate.count) break;
+    if (!hasAny) break;
+    let best = 0, max = 0;
+    exp.forEach((l, i) => { if (l.length > max) { max = l.length; best = i; } });
+    let take = Math.min(max, Math.floor(Math.random() * 10) + 8);
+    exp[best].slice(0, take).forEach(p => sim[p.r][p.c] = -1);
+    ordered.push({ colorIdx: best, count: take });
   }
+  initialQueues = [[], [], [], []];
+  ordered.forEach((cr, i) => initialQueues[(i + Math.floor(Math.random() * 2)) % NUM_COLS].push(cr));
+  restartCurrent();
+}
 
-  if (targets.length === 0) return;
+function restartCurrent() {
+  overlay.style.display = 'none'; isGameOver = false; ants = []; dock = [];
+  grid = initialGrid.map(r => [...r]);
+  queues = initialQueues.map(col => col.map(item => ({ ...item })));
+  renderUI();
+}
 
-  targets.forEach((t, i) => {
-    grid[t.r][t.c] = -2; // 標記為「已被螞蟻鎖定」
-    ants.push({
-      x: canvas.width / 2 + (Math.random() * 80 - 40),
-      y: canvas.height - 10,
-      targetR: t.r,
-      targetC: t.c,
-      colorIdx: crate.colorIdx,
-      state: 'to_target', // to_target -> returning
-      delay: i * 4
+function renderUI() {
+  for (let i = 0; i < DOCK_MAX; i++) {
+    const slot = document.getElementById(`slot-${i}`); slot.innerHTML = '';
+    if (dock[i]) {
+      const d = document.createElement('div'); d.className = 'crate in-dock';
+      d.style.backgroundColor = palette[dock[i].colorIdx].hex; d.innerText = dock[i].count;
+      slot.appendChild(d);
+    }
+  }
+  for (let c = 0; c < NUM_COLS; c++) {
+    const colDiv = document.getElementById(`col-${c}`); colDiv.innerHTML = '';
+    queues[c].slice(0, 3).forEach((cr, idx) => {
+      const d = document.createElement('div'); d.className = `crate ${idx === 0 ? 'active' : 'locked'}`;
+      d.style.backgroundColor = palette[cr.colorIdx].hex; d.innerText = cr.count;
+      if (idx === 0) d.onclick = () => { if (!isGameOver && dock.length < DOCK_MAX) { dock.push(queues[c].shift()); renderUI(); processDockAnts(); } };
+      colDiv.appendChild(d);
     });
-  });
-
-  crate.count -= targets.length;
-  if (crate.count <= 0) crates.splice(crateIndex, 1);
-  renderControls();
+  }
 }
 
-// 遊戲主動畫迴圈
-function updateAndDraw() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+function processDockAnts() {
+  dock.forEach(cr => {
+    if (cr.count <= 0) return;
+    let targets = [];
+    for (let r = GRID_SIZE - 1; r >= 0; r--)
+      for (let c = 0; c < GRID_SIZE; c++)
+        if (grid[r][c] === cr.colorIdx && isExposed(r, c)) targets.push({ r, c });
+    targets.sort((a, b) => b.r - a.r);
+    let take = targets.slice(0, cr.count);
+    take.forEach((t, i) => {
+      grid[t.r][t.c] = -2;
+      ants.push({ x: canvas.width/2 + (Math.random()*40-20), y: canvas.height-5, tr: t.r, tc: t.c, ci: cr.colorIdx, st: 'to', delay: i*3 });
+    });
+    cr.count -= take.length;
+  });
+  dock = dock.filter(c => c.count > 0); renderUI(); checkState();
+}
 
-  // 1. 繪製像素網格
-  let remaining = 0;
+function checkState() {
+  if (isGameOver) return;
+  let rem = grid.flat().filter(v => v >= 0 || v === -2).length;
+  if (rem === 0 && ants.length === 0) {
+    isGameOver = true; document.getElementById('ov-title').innerText = '🎉 完美通關！';
+    document.getElementById('ov-desc').innerText = '成功按次序搬空整幅像素畫！'; overlay.style.display = 'flex';
+  } else if (dock.length >= DOCK_MAX && ants.length === 0) {
+    let canMove = dock.some(cr => grid.some((row, r) => row.some((v, c) => v === cr.colorIdx && isExposed(r, c))));
+    if (!canMove) {
+      isGameOver = true; document.getElementById('ov-title').innerText = '💀 暫存區已滿！';
+      document.getElementById('ov-desc').innerText = '外圍無對應顏色，試下調整撳箱次序！'; overlay.style.display = 'flex';
+    }
+  }
+}
+
+function loop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
   for (let r = 0; r < GRID_SIZE; r++) {
     for (let c = 0; c < GRID_SIZE; c++) {
-      let val = grid[r][c];
-      let x = offsetX + c * cellSize;
-      let y = offsetY + r * cellSize;
-      ctx.strokeStyle = '#eee';
-      ctx.strokeRect(x, y, cellSize, cellSize);
-      if (val >= 0 || val === -2) {
-        remaining++;
-        let colorHex = val >= 0 ? PALETTE[val].hex : '#ccc';
-        ctx.fillStyle = colorHex;
-        ctx.fillRect(x + 1, y + 1, cellSize - 2, cellSize - 2);
+      let v = grid[r][c], x = offsetX + c * cellSize, y = offsetY + r * cellSize;
+      if (v >= 0 || v === -2) {
+        ctx.fillStyle = v >= 0 ? palette[v].hex : '#dcdde1'; ctx.fillRect(x, y, cellSize, cellSize);
+        if (v >= 0 && isExposed(r, c)) { ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.strokeRect(x+0.5, y+0.5, cellSize-1, cellSize-1); }
       }
     }
   }
-
-  // 2. 更新並繪製小螞蟻
+  let recheck = false;
   for (let i = ants.length - 1; i >= 0; i--) {
-    let ant = ants[i];
-    if (ant.delay > 0) { ant.delay--; continue; }
-
-    let destX = ant.state === 'to_target' ? (offsetX + ant.targetC * cellSize + cellSize / 2) : canvas.width / 2;
-    let destY = ant.state === 'to_target' ? (offsetY + ant.targetR * cellSize + cellSize / 2) : canvas.height + 20;
-
-    let dx = destX - ant.x;
-    let dy = destY - ant.y;
+    let a = ants[i]; if (a.delay-- > 0) continue;
+    let dx = (a.st === 'to' ? offsetX + a.tc * cellSize + cellSize/2 : canvas.width/2) - a.x;
+    let dy = (a.st === 'to' ? offsetY + a.tr * cellSize + cellSize/2 : canvas.height+10) - a.y;
     let dist = Math.hypot(dx, dy);
-
     if (dist < 6) {
-      if (ant.state === 'to_target') {
-        grid[ant.targetR][ant.targetC] = -1; // 真正清空方塊
-        ant.state = 'returning';
-      } else {
-        ants.splice(i, 1);
-        continue;
-      }
-    } else {
-      ant.x += (dx / dist) * 5;
-      ant.y += (dy / dist) * 5;
-    }
-
-    // 畫螞蟻身體
-    ctx.fillStyle = '#2c1e16';
-    ctx.beginPath();
-    ctx.arc(ant.x, ant.y, 4, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 如果回程中，畫出搬運緊嘅像素方塊
-    if (ant.state === 'returning') {
-      ctx.fillStyle = PALETTE[ant.colorIdx].hex;
-      ctx.fillRect(ant.x - 5, ant.y - 10, 10, 10);
-    }
+      if (a.st === 'to') { grid[a.tr][a.tc] = -1; a.st = 'back'; recheck = true; }
+      else { ants.splice(i, 1); recheck = true; continue; }
+    } else { a.x += (dx/dist)*6.5; a.y += (dy/dist)*6.5; }
+    ctx.fillStyle = '#2c1e16'; ctx.beginPath(); ctx.arc(a.x, a.y, 3.2, 0, Math.PI*2); ctx.fill();
+    if (a.st === 'back') { ctx.fillStyle = palette[a.ci].hex; ctx.fillRect(a.x-4, a.y-8, 8, 8); }
   }
-
-  // 檢查是否過關
-  if (remaining === 0 && ants.length === 0 && crates.length === 0) {
-    overlay.style.display = 'flex';
-  }
-
-  requestAnimationFrame(updateAndDraw);
+  if (recheck) processDockAnts();
+  requestAnimationFrame(loop);
 }
-
-initDefaultLevel();
-updateAndDraw();
+initDefaultLevel(); loop();
 </script>
 </body>
 </html>

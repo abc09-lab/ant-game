@@ -4,77 +4,77 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>BB液態玻璃積木 7.0</title>
+<title>BB像素積木 8.0 (50關特別版)</title>
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
   body {
     margin: 0; padding: 0; font-family: -apple-system, sans-serif; color: #2d1b12;
-    background: radial-gradient(circle at 20% 15%, #ffecd2 0%, #fcb69f 45%, #ff9a9e 100%);
+    background: radial-gradient(circle at 20% 15%, #ffecd2 0%, #fcb69f 48%, #ff9a9e 100%);
     display: flex; flex-direction: column; align-items: center; justify-content: space-between;
     height: 100dvh; overflow: hidden;
   }
   .glass-panel {
-    background: rgba(255, 255, 255, 0.36);
+    background: rgba(255, 255, 255, 0.38);
     backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
-    border: 1.5px solid rgba(255, 255, 255, 0.72);
+    border: 1.5px solid rgba(255, 255, 255, 0.75);
     box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.85), 0 8px 20px rgba(80, 30, 20, 0.14);
   }
   header {
-    width: 100%; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center;
-    background: rgba(255, 255, 255, 0.42); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    border-bottom: 1.5px solid rgba(255, 255, 255, 0.75);
+    width: 100%; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center;
+    background: rgba(255, 255, 255, 0.45); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1.5px solid rgba(255, 255, 255, 0.75); z-index: 10;
   }
-  .btn-group { display: flex; gap: 6px; align-items: center; }
+  .btn-group { display: flex; gap: 5px; align-items: center; }
   .btn {
-    background: rgba(255, 255, 255, 0.55); color: #2d1b12;
-    border: 1.5px solid rgba(255, 255, 255, 0.85); padding: 6px 11px;
-    border-radius: 16px; font-size: 12px; font-weight: 800; cursor: pointer;
+    background: rgba(255, 255, 255, 0.6); color: #2d1b12;
+    border: 1.5px solid rgba(255, 255, 255, 0.9); padding: 6px 10px;
+    border-radius: 15px; font-size: 12px; font-weight: 800; cursor: pointer;
     box-shadow: inset 0 1px 0 #fff, 0 3px 8px rgba(0,0,0,0.12);
-    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
   .btn:active { transform: scale(1.12); }
-  #game-area { flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; padding: 4px; }
+  #game-area { flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; padding: 2px; }
   canvas {
-    background: rgba(255, 255, 255, 0.68); border-radius: 20px;
-    border: 2px solid rgba(255, 255, 255, 0.88);
-    box-shadow: inset 0 2px 4px rgba(255,255,255,0.9), 0 10px 24px rgba(80,30,20,0.16);
+    background: rgba(255, 252, 245, 0.78); border-radius: 22px;
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    box-shadow: inset 0 2px 6px rgba(255,255,255,0.9), 0 10px 24px rgba(80,30,20,0.16);
   }
-  #bottom-deck { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 10px; padding: 0 10px 12px; }
-  #launch-box { padding: 7px 9px; border-radius: 18px; }
-  .box-title { font-size: 11px; font-weight: 800; color: #4a2c1d; text-align: center; margin-bottom: 5px; letter-spacing: 0.3px; }
+  #bottom-deck { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 9px; padding: 0 10px 10px; }
+  #launch-box { padding: 6px 8px; border-radius: 18px; }
+  .box-title { font-size: 11px; font-weight: 800; color: #4a2c1d; text-align: center; margin-bottom: 4px; }
   #launch-pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
   .launch-slot {
-    height: 42px; background: rgba(255, 255, 255, 0.32); border-radius: 12px;
-    border: 1.5px dashed rgba(255, 255, 255, 0.8); display: flex; align-items: center; justify-content: center;
+    height: 40px; background: rgba(255, 255, 255, 0.35); border-radius: 11px;
+    border: 1.5px dashed rgba(255, 255, 255, 0.85); display: flex; align-items: center; justify-content: center;
   }
-  #waiting-box { padding: 8px; border-radius: 20px; }
-  #queues-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; height: 114px; }
+  #waiting-box { padding: 7px; border-radius: 20px; }
+  #queues-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; height: 112px; }
   .queue-col {
     display: flex; flex-direction: column; gap: 5px; align-items: center;
-    background: rgba(255, 255, 255, 0.22); padding: 5px; border-radius: 13px;
-    border: 1px solid rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.24); padding: 5px; border-radius: 13px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
   }
   .crate {
-    width: 100%; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    width: 100%; height: 40px; border-radius: 11px; display: flex; align-items: center; justify-content: center;
     font-size: 18px; font-weight: 900; color: #ffffff;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.65); will-change: transform;
-    border: 1.8px solid rgba(255, 255, 255, 0.88);
+    text-shadow: 0 1.5px 3px rgba(0,0,0,0.75); will-change: transform;
+    border: 1.8px solid rgba(255, 255, 255, 0.9);
     box-shadow: inset 0 5px 8px rgba(255,255,255,0.55), inset 0 -4px 6px rgba(0,0,0,0.22), 0 4px 10px rgba(0,0,0,0.18);
-    transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
   .crate.active { cursor: pointer; }
   .crate.active:active { transform: scale(1.14); }
   .crate.locked { width: 86%; height: 24px; font-size: 12px; opacity: 0.45; pointer-events: none; }
   .crate.in-launch { width: 100%; height: 100%; font-size: 16px; }
   @keyframes dropletJump {
-    0% { transform: translate3d(0, 62px, 0) scale(0.55, 1.25); opacity: 0.4; }
+    0% { transform: translate3d(0, 60px, 0) scale(0.55, 1.25); opacity: 0.4; }
     60% { transform: translate3d(0, -6px, 0) scale(1.12, 0.92); opacity: 1; }
     100% { transform: translate3d(0, 0, 0) scale(1, 1); opacity: 1; }
   }
-  .fly-anim { animation: dropletJump 0.34s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .fly-anim { animation: dropletJump 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
   #file-input { display: none; }
   .modal {
-    position: fixed; inset: 0; background: rgba(30, 15, 10, 0.65);
+    position: fixed; inset: 0; background: rgba(30, 15, 10, 0.68);
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     display: none; flex-direction: column; align-items: center; justify-content: center; color: white; z-index: 30; padding: 16px;
   }
@@ -83,7 +83,7 @@
     overflow-y: auto; width: 100%; max-width: 340px; padding: 12px; border-radius: 18px; margin: 12px 0;
   }
   .lvl-item {
-    background: rgba(255,255,255,0.65); color: #2d1b12; border: 1.5px solid #fff; border-radius: 11px;
+    background: rgba(255,255,255,0.7); color: #2d1b12; border: 1.5px solid #fff; border-radius: 11px;
     padding: 8px 0; font-weight: 900; font-size: 14px; cursor: pointer; text-align: center;
   }
   .lvl-item.current { background: #ff4757; color: white; }
@@ -99,10 +99,10 @@
   </div>
   <input type="file" id="file-input" accept="image/*">
 </header>
-<div id="game-area"><canvas id="gameCanvas" width="336" height="336"></canvas></div>
+<div id="game-area"><canvas id="gameCanvas" width="356" height="356"></canvas></div>
 <div id="bottom-deck">
   <div id="launch-box" class="glass-panel">
-    <div class="box-title">🚀 液態出發區（最多 5 隊，搬完折返先空出一格）</div>
+    <div class="box-title">🚀 出發區（最多 5 隊，搬完折返先空出一格）</div>
     <div id="launch-pad">
       <div class="launch-slot" id="slot-0"></div><div class="launch-slot" id="slot-1"></div>
       <div class="launch-slot" id="slot-2"></div><div class="launch-slot" id="slot-3"></div>
@@ -110,7 +110,7 @@
     </div>
   </div>
   <div id="waiting-box" class="glass-panel">
-    <div class="box-title">💧 預備區（點擊果凍方塊彈入出發區）</div>
+    <div class="box-title">💧 預備區（點擊果凍方塊跳入出發區，外圍BB可點清便便）</div>
     <div id="queues-grid">
       <div class="queue-col" id="col-0"></div><div class="queue-col" id="col-1"></div>
       <div class="queue-col" id="col-2"></div><div class="queue-col" id="col-3"></div>
@@ -132,21 +132,19 @@
 <script>
 const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
 const fileInput = document.getElementById('file-input'), overlay = document.getElementById('overlay');
-const GRID_SIZE = 16, LAUNCH_MAX = 5, NUM_COLS = 4;
+const GRID_SIZE = 20, LAUNCH_MAX = 5, NUM_COLS = 4;
 let currentLvl = 1, palette = [], initialGrid = [], initialQueues = [], grid = [], lockedColor = [], queues = [[],[],[],[]], launchSlots = [null,null,null,null,null], ants = [], isGameOver = false;
-let speedMult = 1, hdCanvas = document.createElement('canvas');
-const cellSize = Math.floor((canvas.width - 28) / GRID_SIZE);
+let speedMult = 1;
+const cellSize = 13;
 const offsetX = Math.floor((canvas.width - GRID_SIZE * cellSize) / 2);
 const offsetY = Math.floor((canvas.height - GRID_SIZE * cellSize) / 2);
-hdCanvas.width = GRID_SIZE * cellSize; hdCanvas.height = GRID_SIZE * cellSize;
 
-const BASE_COLORS = new Array(
-  { hex: '#ff3838', glow: 'rgba(255,56,56,0.5)' },
-  { hex: '#1e90ff', glow: 'rgba(30,144,255,0.5)' },
-  { hex: '#2ed573', glow: 'rgba(46,213,115,0.5)' },
-  { hex: '#ffa502', glow: 'rgba(255,165,2,0.5)' },
-  { hex: '#9c88ff', glow: 'rgba(156,136,255,0.5)' },
-  { hex: '#ff6b81', glow: 'rgba(255,107,129,0.5)' }
+const THEME_PALETTES = new Array(
+  new Array('#ff2e4c', '#2ed573', '#2f3542', '#ffffff'), // 0: 車厘子 (紅/綠/黑/白高光)
+  new Array('#ff4757', '#ffa502', '#ffffff', '#2f3542', '#1e90ff'), // 1: 醒獅頭 (紅/橙黃/白/黑/藍)
+  new Array('#ff6b9d', '#feca57', '#ffffff', '#5f27cd', '#48dbfb'), // 2: 粉紅冬甩 (粉紅/金黃/白糖霜/紫/藍)
+  new Array('#2f3542', '#ffffff', '#2ed573', '#ff7675', '#70a1ff'), // 3: 萌熊貓竹子
+  new Array('#ff9ff3', '#feca57', '#54a0ff', '#ff6b6b', '#1dd1a1', '#ffffff') // 4: 彩虹獨角獸
 );
 
 function toggleSpeed() {
@@ -154,59 +152,100 @@ function toggleSpeed() {
   document.getElementById('speed-btn').innerText = speedMult + 'x';
 }
 
-function drawThemeArt(lvl) {
-  const h = hdCanvas.getContext('2d'), W = hdCanvas.width, theme = (lvl - 1) % 5;
-  let bg = h.createLinearGradient(0, 0, W, W);
-  if (theme === 0) { bg.addColorStop(0, '#a8edea'); bg.addColorStop(1, '#fed6e3'); }
-  else if (theme === 1) { bg.addColorStop(0, '#ff9a9e'); bg.addColorStop(1, '#fecfef'); }
-  else if (theme === 2) { bg.addColorStop(0, '#a18cd1'); bg.addColorStop(1, '#fbc2eb'); }
-  else if (theme === 3) { bg.addColorStop(0, '#f6d365'); bg.addColorStop(1, '#fda085'); }
-  else { bg.addColorStop(0, '#30cfd0'); bg.addColorStop(1, '#330867'); }
-  h.fillStyle = bg; h.fillRect(0, 0, W, W);
+// 專屬大 BB 吉祥物狀態（根據相片形象：大眼、額頭胎毛、粉白小碎花連身衫）
+let mascot = { x: 40, y: 24, dir: 0, state: 'walk', timer: 120, bounce: 0 };
+let messes = []; // 地下嘅便便💩或水漬💧
 
-  if (theme === 0) { // 可愛小熊貓
-    h.fillStyle = '#2f3542'; h.beginPath(); h.arc(W*0.26, W*0.25, W*0.13, 0, 7); h.arc(W*0.74, W*0.25, W*0.13, 0, 7); h.fill();
-    h.fillStyle = '#fff'; h.beginPath(); h.arc(W*0.5, W*0.54, W*0.34, 0, 7); h.fill();
-    h.fillStyle = '#2f3542'; h.beginPath(); h.ellipse(W*0.36, W*0.5, W*0.09, W*0.07, -0.3, 0, 7); h.ellipse(W*0.64, W*0.5, W*0.09, W*0.07, 0.3, 0, 7); h.fill();
-    h.fillStyle = '#fff'; h.beginPath(); h.arc(W*0.37, W*0.49, W*0.03, 0, 7); h.arc(W*0.63, W*0.49, W*0.03, 0, 7); h.fill();
-    h.fillStyle = '#ff6b81'; h.beginPath(); h.arc(W*0.28, W*0.62, W*0.05, 0, 7); h.arc(W*0.72, W*0.62, W*0.05, 0, 7); h.fill();
-  } else if (theme === 1) { // 士多啤梨蛋糕
-    h.fillStyle = '#ffeaa7'; h.fillRect(W*0.2, W*0.48, W*0.6, W*0.34);
-    h.fillStyle = '#ff7675'; h.fillRect(W*0.2, W*0.62, W*0.6, W*0.08);
-    h.fillStyle = '#fff'; h.beginPath(); h.roundRect(W*0.17, W*0.42, W*0.66, W*0.14, 14); h.fill();
-    h.fillStyle = '#ff3838'; h.beginPath(); h.arc(W*0.5, W*0.31, W*0.13, 0, 7); h.fill();
-    h.fillStyle = '#2ed573'; h.fillRect(W*0.47, W*0.15, W*0.06, W*0.08);
-  } else if (theme === 2) { // 彩虹獨角獸
-    h.fillStyle = '#fff'; h.beginPath(); h.arc(W*0.5, W*0.56, W*0.3, 0, 7); h.fill();
-    h.fillStyle = '#ffd32a'; h.beginPath(); h.moveTo(W*0.44, W*0.28); h.lineTo(W*0.5, W*0.1); h.lineTo(W*0.56, W*0.28); h.fill();
-    h.fillStyle = '#ff6b81'; h.beginPath(); h.arc(W*0.34, W*0.34, W*0.08, 0, 7); h.fill();
-    h.fillStyle = '#70a1ff'; h.beginPath(); h.arc(W*0.66, W*0.34, W*0.08, 0, 7); h.fill();
-    h.fillStyle = '#2f3542'; h.beginPath(); h.arc(W*0.4, W*0.54, W*0.035, 0, 7); h.arc(W*0.6, W*0.54, W*0.035, 0, 7); h.fill();
-  } else if (theme === 3) { // 黃金皇冠
-    h.fillStyle = '#ffd32a'; h.beginPath(); h.moveTo(W*0.18, W*0.72); h.lineTo(W*0.18, W*0.34); h.lineTo(W*0.36, W*0.52); h.lineTo(W*0.5, W*0.26); h.lineTo(W*0.64, W*0.52); h.lineTo(W*0.82, W*0.34); h.lineTo(W*0.82, W*0.72); h.fill();
-    h.fillStyle = '#ff3838'; h.beginPath(); h.arc(W*0.5, W*0.58, W*0.06, 0, 7); h.fill();
-    h.fillStyle = '#1e90ff'; h.beginPath(); h.arc(W*0.3, W*0.6, W*0.045, 0, 7); h.arc(W*0.7, W*0.6, W*0.045, 0, 7); h.fill();
-  } else { // 宇宙火箭
-    h.fillStyle = '#fff'; h.beginPath(); h.ellipse(W*0.5, W*0.48, W*0.18, W*0.32, 0, 0, 7); h.fill();
-    h.fillStyle = '#ff3838'; h.beginPath(); h.moveTo(W*0.35, W*0.26); h.lineTo(W*0.5, W*0.1); h.lineTo(W*0.65, W*0.26); h.fill();
-    h.beginPath(); h.moveTo(W*0.32, W*0.62); h.lineTo(W*0.18, W*0.78); h.lineTo(W*0.36, W*0.74); h.fill();
-    h.beginPath(); h.moveTo(W*0.68, W*0.62); h.lineTo(W*0.82, W*0.78); h.lineTo(W*0.64, W*0.74); h.fill();
-    h.fillStyle = '#1e90ff'; h.beginPath(); h.arc(W*0.5, W*0.44, W*0.08, 0, 7); h.fill();
+canvas.addEventListener('pointerdown', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+  const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+  // 點擊地下便便或水漬可以幫 BB 清理乾淨
+  messes = messes.filter(m => Math.hypot(m.x - mx, m.y - my) > 22);
+  // 點擊大 BB 佢會開心跳起
+  if (Math.hypot(mascot.x - mx, mascot.y - my) < 28) { mascot.state = 'play'; mascot.timer = 90; }
+});
+
+function updateMascot() {
+  mascot.timer -= speedMult;
+  mascot.bounce += 0.14 * speedMult;
+  if (mascot.timer <= 0) {
+    let r = Math.random();
+    if (r < 0.45) { mascot.state = 'walk'; mascot.timer = 140; }
+    else if (r < 0.68) { mascot.state = 'milk'; mascot.timer = 110; }
+    else if (r < 0.88) { mascot.state = 'play'; mascot.timer = 100; }
+    else {
+      mascot.state = 'poop'; mascot.timer = 75;
+      setTimeout(() => {
+        if (messes.length < 4) messes.push({ x: mascot.x, y: mascot.y + 12, isPoop: Math.random() > 0.35, life: 600 });
+      }, 400);
+    }
+  }
+  if (mascot.state === 'walk') {
+    let pad = 22, spd = 0.85 * speedMult;
+    if (mascot.dir === 0) { mascot.x += spd; if (mascot.x >= canvas.width - pad) mascot.dir = 1; }
+    else if (mascot.dir === 1) { mascot.y += spd; if (mascot.y >= canvas.height - pad) mascot.dir = 2; }
+    else if (mascot.dir === 2) { mascot.x -= spd; if (mascot.x <= pad) mascot.dir = 3; }
+    else { mascot.y -= spd; if (mascot.y <= pad) mascot.dir = 0; }
+  }
+  for (let i = messes.length - 1; i >= 0; i--) {
+    messes[i].life -= speedMult;
+    if (messes[i].life <= 0) messes.splice(i, 1);
   }
 }
 
+function generateThemeGrid(lvl) {
+  let t = (lvl - 1) % 5;
+  palette = THEME_PALETTES[t].map(hex => ({ hex }));
+  let g = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(-1));
+  for (let r = 1; r < GRID_SIZE - 1; r++) for (let c = 1; c < GRID_SIZE - 1; c++) {
+    if (t === 0) { // 雙生車厘子 + 綠葉
+      let d1 = Math.hypot(r - 13, c - 7), d2 = Math.hypot(r - 13, c - 13);
+      if (d1 < 4.5 || d2 < 4.5) g[r][c] = (r === 11 && (c === 5 || c === 11)) ? 3 : ((d1 > 3.6 && d2 > 3.6) ? 2 : 0);
+      else if (r >= 3 && r <= 9 && (Math.abs(c - (11 - (9-r)*0.6)) < 1.1 || Math.abs(c - (12 + (9-r)*0.3)) < 1.1)) g[r][c] = 1;
+      else if (r >= 3 && r <= 6 && c >= 11 && c <= 16) g[r][c] = 1;
+    } else if (t === 1) { // 醒獅頭
+      let dist = Math.hypot(r - 10, c - 9.5);
+      if (dist < 8.5) {
+        if ((r === 9 || r === 10) && (c === 6 || c === 13)) g[r][c] = 3;
+        else if (Math.hypot(r - 9.5, c - 6) < 2.3 || Math.hypot(r - 9.5, c - 13) < 2.3) g[r][c] = 1;
+        else if (r <= 5) g[r][c] = (c % 2 === 0) ? 0 : 1;
+        else if (r >= 14) g[r][c] = 1;
+        else g[r][c] = (dist > 7.2) ? 0 : 2;
+      }
+    } else if (t === 2) { // 粉紅士多啤梨冬甩
+      let dist = Math.hypot(r - 10, c - 9.5);
+      if (dist < 8.5 && dist > 2.4) {
+        if (dist > 7.2) g[r][c] = 1;
+        else if (r < 12) g[r][c] = ((r*3 + c*5) % 11 === 0) ? 2 : 0;
+        else g[r][c] = 1;
+      } else if (dist >= 8.5 && dist < 9.5 && (r + c) % 3 === 0) g[r][c] = 4;
+    } else if (t === 3) { // 萌熊貓
+      let dFace = Math.hypot(r - 11, c - 9.5);
+      if (Math.hypot(r - 5, c - 5) < 2.6 || Math.hypot(r - 5, c - 14) < 2.6) g[r][c] = 0;
+      else if (dFace < 7.5) {
+        if ((r === 10 && (c === 7 || c === 12))) g[r][c] = 0;
+        else if (r === 12 && (c === 5 || c === 14)) g[r][c] = 3;
+        else g[r][c] = 1;
+      } else if (c >= 16 && c <= 17 && r >= 3 && r <= 17) g[r][c] = 2;
+    } else { // 彩虹獨角獸
+      let dHead = Math.hypot(r - 11, c - 9.5);
+      if (r >= 2 && r <= 6 && Math.abs(c - 9.5) <= (r - 1) * 0.45) g[r][c] = 1;
+      else if (dHead < 7.2) g[r][c] = (r === 10 && (c === 7 || c === 12)) ? 2 : ((r < 8) ? (c % 4) : 5);
+    }
+  }
+  return g;
+}
 function isExposed(r, c, g = grid) {
   if (r === 0 || r === GRID_SIZE - 1 || c === 0 || c === GRID_SIZE - 1) return true;
   const dirs = new Array(new Array(-1,0), new Array(1,0), new Array(0,-1), new Array(0,1));
   return dirs.some(([dr, dc]) => g[r + dr][c + dc] === -1);
 }
-
 function findPerimeterPath(tr, tc) {
   let startR = GRID_SIZE, startC = Math.floor(GRID_SIZE / 2);
   let visited = Array.from({ length: GRID_SIZE + 2 }, () => Array(GRID_SIZE + 2).fill(false));
   let parent = Array.from({ length: GRID_SIZE + 2 }, () => Array(GRID_SIZE + 2).fill(null));
-  let q = new Array(new Array(startR + 1, startC + 1));
-  visited[startR + 1][startC + 1] = true;
+  let q = new Array(new Array(startR + 1, startC + 1)); visited[startR + 1][startC + 1] = true;
   const dirs = new Array(new Array(-1,0), new Array(1,0), new Array(0,-1), new Array(0,1));
   let endNode = null;
   while (q.length) {
@@ -223,20 +262,13 @@ function findPerimeterPath(tr, tc) {
     }
   }
   let path = [];
-  if (endNode) {
-    let curr = endNode;
-    while (curr) {
-      path.unshift({ x: offsetX + (curr[1] - 1 + 0.5) * cellSize, y: offsetY + (curr[0] - 1 + 0.5) * cellSize });
-      curr = parent[curr[0]][curr[1]];
-    }
-  }
-  path.push({ x: offsetX + (tc + 0.5) * cellSize, y: offsetY + (tr + 0.5) * cellSize });
-  return path;
+  if (endNode) { let curr = endNode; while (curr) { path.unshift({ x: offsetX + (curr[1] - 0.5) * cellSize, y: offsetY + (curr[0] - 0.5) * cellSize }); curr = parent[curr[0]][curr[1]]; } }
+  path.push({ x: offsetX + (tc + 0.5) * cellSize, y: offsetY + (tr + 0.5) * cellSize }); return path;
 }
 function loadLevel(lvl) {
   currentLvl = lvl; document.getElementById('lvl-btn').innerText = `🏆 第 ${lvl} 關`;
   document.getElementById('level-modal').style.display = 'none';
-  drawThemeArt(lvl); buildPuzzleFromHd(lvl);
+  setupLevelFromGrid(generateThemeGrid(lvl), lvl);
 }
 function nextLevel() { loadLevel(currentLvl < 50 ? currentLvl + 1 : 1); }
 function openLevelModal() {
@@ -251,44 +283,46 @@ fileInput.addEventListener('change', (e) => {
   const file = e.target.files[0]; if (!file) return;
   const img = new Image();
   img.onload = () => {
-    const h = hdCanvas.getContext('2d'), minS = Math.min(img.width, img.height);
-    h.clearRect(0, 0, hdCanvas.width, hdCanvas.height);
-    h.drawImage(img, (img.width - minS)/2, (img.height - minS)/2, minS, minS, 0, 0, hdCanvas.width, hdCanvas.height);
-    document.getElementById('lvl-btn').innerText = '📷 自訂相片'; buildPuzzleFromHd(Math.max(currentLvl, 5));
+    const tc = document.createElement('canvas'); tc.width = GRID_SIZE; tc.height = GRID_SIZE;
+    const tCtx = tc.getContext('2d'), minS = Math.min(img.width, img.height);
+    tCtx.filter = 'contrast(1.15) saturate(1.35)';
+    tCtx.drawImage(img, (img.width - minS)/2, (img.height - minS)/2, minS, minS, 0, 0, GRID_SIZE, GRID_SIZE);
+    const data = tCtx.getImageData(0, 0, GRID_SIZE, GRID_SIZE).data;
+    palette = THEME_PALETTES[4].map(hex => ({ hex }));
+    let g = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(-1));
+    for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) {
+      let idx = (r * GRID_SIZE + c) * 4;
+      if (data[idx+3] > 128) g[r][c] = Math.floor(((data[idx] + data[idx+1] + data[idx+2]) / 3 / 256) * palette.length);
+    }
+    setupLevelFromGrid(g, Math.max(currentLvl, 8));
   };
   img.src = URL.createObjectURL(file);
 });
-function buildPuzzleFromHd(lvl) {
-  let numColors = lvl <= 3 ? 4 : (lvl <= 12 ? 5 : 6);
-  palette = BASE_COLORS.slice(0, numColors);
-  let g = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(-1));
-  for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) {
-    let layer = Math.min(r, c, GRID_SIZE - 1 - r, GRID_SIZE - 1 - c);
-    let blockGroup = Math.floor(r / 2) * 7 + Math.floor(c / 2) * 3 + layer;
-    g[r][c] = (blockGroup + lvl) % numColors;
-  }
-  initialGrid = g.map(r => [...r]);
-  let sim = g.map(r => [...r]), ordered = [], safety = 0;
-  let chunkBase = lvl <= 3 ? 6 : (lvl <= 15 ? 9 : 12);
+function setupLevelFromGrid(sourceGrid, lvl) {
+  initialGrid = sourceGrid.map(r => [...r]);
+  let sim = sourceGrid.map(r => [...r]), ordered = [], safety = 0;
+  let chunkMin = lvl <= 2 ? 8 : (lvl <= 10 ? 12 : 16);
   while (safety++ < 600) {
-    let exp = Array.from({ length: numColors }, () => []), hasAny = false;
+    let exp = Array.from({ length: palette.length }, () => []), hasAny = false;
     for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++)
       if (sim[r][c] >= 0) { hasAny = true; if (isExposed(r, c, sim)) exp[sim[r][c]].push({ r, c }); }
     if (!hasAny) break;
-    let candidates = exp.map((l, i) => ({ i, l })).filter(x => x.l.length > 0);
-    candidates.sort((a, b) => (lvl > 2 ? a.l.length - b.l.length : b.l.length - a.l.length));
-    let pick = candidates[Math.floor(Math.random() * Math.min(2, candidates.length))];
-    let take = Math.min(pick.l.length, chunkBase + Math.floor(Math.random() * 5));
+    let cands = exp.map((l, i) => ({ i, l })).filter(x => x.l.length > 0);
+    cands.sort((a, b) => a.l.length - b.l.length);
+    let pick = cands[0], take = Math.min(pick.l.length, chunkMin + Math.floor(Math.random() * 8));
     pick.l.slice(0, take).forEach(p => sim[p.r][p.c] = -1);
     ordered.push({ colorIdx: pick.i, count: take });
   }
   initialQueues = [[], [], [], []];
-  let spread = lvl <= 2 ? 1 : (lvl <= 10 ? 2 : 3);
-  ordered.forEach((cr, i) => initialQueues[(i + Math.floor(Math.random() * spread)) % NUM_COLS].push(cr));
+  ordered.forEach((cr, i) => {
+    let col = (i * 3 + Math.floor(lvl / 2)) % NUM_COLS;
+    if (lvl >= 3 && i > 0 && i % 3 === 0) initialQueues[col].unshift(cr);
+    else initialQueues[col].push(cr);
+  });
   restartCurrent();
 }
 function restartCurrent() {
-  overlay.style.display = 'none'; isGameOver = false; ants = []; launchSlots = [null, null, null, null, null];
+  overlay.style.display = 'none'; isGameOver = false; ants = []; messes = []; launchSlots = [null, null, null, null, null];
   grid = initialGrid.map(r => [...r]); lockedColor = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(-1));
   queues = initialQueues.map(col => col.map(item => ({ ...item }))); renderUI(-1);
 }
@@ -339,7 +373,7 @@ function checkState() {
   let rem = grid.flat().filter(v => v >= 0 || v === -2).length;
   if (rem === 0 && ants.length === 0) {
     isGameOver = true; document.getElementById('ov-title').innerText = `🎉 第 ${currentLvl} 關完美通關！`;
-    document.getElementById('ov-desc').innerText = '所有液態玻璃積木已經搬空！'; overlay.style.display = 'flex';
+    document.getElementById('ov-desc').innerText = '所有像素積木已經搬空！'; overlay.style.display = 'flex';
   } else if (launchSlots.every(s => s !== null) && ants.length === 0) {
     if (!launchSlots.some(s => s.count > 0 && grid.some((row, r) => row.some((v, c) => v === s.colorIdx && isExposed(r, c))))) {
       isGameOver = true; document.getElementById('ov-title').innerText = '💀 出發區已滿！';
@@ -347,42 +381,60 @@ function checkState() {
     }
   }
 }
-function drawGlassTile(r, c, dx, dy, size, colorIdx, isTarget) {
-  ctx.drawImage(hdCanvas, c * cellSize, r * cellSize, cellSize, cellSize, dx, dy, size, size);
-  let hex = palette[colorIdx].hex;
-  ctx.strokeStyle = hex; ctx.lineWidth = 3.2; ctx.strokeRect(dx + 1.6, dy + 1.6, size - 3.2, size - 3.2);
-  ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1; ctx.strokeRect(dx + 0.5, dy + 0.5, size - 1, size - 1);
-  if (isTarget) {
-    let pulse = 0.5 + 0.5 * Math.sin(Date.now() * 0.018);
-    ctx.fillStyle = `rgba(255,255,255,${0.25 + pulse*0.25})`; ctx.fillRect(dx + 2, dy + 2, size - 4, size - 4);
+function drawVoxelBlock(x, y, size, hex, isTarget) {
+  ctx.fillStyle = hex; ctx.beginPath(); ctx.roundRect(x + 0.5, y + 0.5, size - 1, size - 1, 2.5); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillRect(x + 1.5, y + 1, size - 3, 2);
+  ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(x + 1.5, y + size - 3, size - 3, 2);
+  ctx.strokeStyle = 'rgba(45,22,8,0.28)'; ctx.lineWidth = 0.7; ctx.strokeRect(x + 0.5, y + 0.5, size - 1, size - 1);
+  if (isTarget) { let p = 0.5 + 0.5 * Math.sin(Date.now() * 0.018); ctx.strokeStyle = `rgba(255,255,255,${0.6+p*0.4})`; ctx.lineWidth = 1.6; ctx.strokeRect(x+1, y+1, size-2, size-2); }
+}
+function drawMascotAndMesses() {
+  for (let m of messes) {
+    if (m.isPoop) {
+      ctx.fillStyle = '#795548'; ctx.beginPath(); ctx.ellipse(m.x, m.y+3, 7, 3.5, 0, 0, 7); ctx.ellipse(m.x, m.y, 5, 3, 0, 0, 7); ctx.ellipse(m.x, m.y-3, 2.5, 2, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.fillRect(m.x-2, m.y-0.5, 1.2, 1.2); ctx.fillRect(m.x+1, m.y-0.5, 1.2, 1.2);
+    } else {
+      ctx.fillStyle = 'rgba(72,219,251,0.65)'; ctx.beginPath(); ctx.ellipse(m.x, m.y+3, 10, 4.5, 0, 0, 7); ctx.fill();
+    }
+  }
+  let hop = mascot.state === 'play' ? Math.abs(Math.sin(mascot.bounce * 2)) * -8 : Math.abs(Math.sin(mascot.bounce)) * -3;
+  let x = mascot.x, y = mascot.y + hop + (mascot.state === 'poop' ? 3 : 0);
+  ctx.fillStyle = '#fff0f3'; ctx.beginPath(); ctx.ellipse(x, y + 8, 10, 9, 0, 0, 7); ctx.fill(); ctx.strokeStyle = '#3d2314'; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.fillStyle = '#ff9ff3'; ctx.fillRect(x - 4, y + 5, 2, 2); ctx.fillRect(x + 3, y + 8, 2, 2); ctx.fillRect(x - 2, y + 11, 2, 2);
+  ctx.fillStyle = '#ffe0bd'; ctx.beginPath(); ctx.arc(x, y - 5, 11.5, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#3d2314'; ctx.lineWidth = 1.4; ctx.beginPath();
+  ctx.moveTo(x - 4, y - 16); ctx.lineTo(x - 6, y - 12); ctx.moveTo(x, y - 16.5); ctx.lineTo(x + 1, y - 12); ctx.moveTo(x + 5, y - 15.5); ctx.lineTo(x + 7, y - 11.5); ctx.stroke();
+  if (mascot.state === 'poop') {
+    ctx.fillStyle = '#ff6b6b'; ctx.beginPath(); ctx.arc(x - 6, y - 3, 3, 0, 7); ctx.arc(x + 6, y - 3, 3, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#3d2314'; ctx.beginPath(); ctx.moveTo(x-5, y-6); ctx.lineTo(x-2, y-4); ctx.moveTo(x-5, y-2); ctx.lineTo(x-2, y-4); ctx.moveTo(x+5, y-6); ctx.lineTo(x+2, y-4); ctx.moveTo(x+5, y-2); ctx.lineTo(x+2, y-4); ctx.stroke();
+  } else {
+    ctx.fillStyle = '#ff85a2'; ctx.beginPath(); ctx.arc(x - 6.5, y - 2.5, 2.5, 0, 7); ctx.arc(x + 6.5, y - 2.5, 2.5, 0, 7); ctx.fill();
+    ctx.fillStyle = '#2d1608'; ctx.beginPath(); ctx.arc(x - 4, y - 4.5, 2, 0, 7); ctx.arc(x + 4, y - 4.5, 2, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x - 4.6, y - 5.2, 0.8, 0, 7); ctx.arc(x + 3.4, y - 5.2, 0.8, 0, 7); ctx.fill();
+  }
+  if (mascot.state === 'milk') {
+    ctx.fillStyle = '#fff'; ctx.fillRect(x + 2, y - 2, 6, 10); ctx.strokeRect(x + 2, y - 2, 6, 10);
+    ctx.fillStyle = '#feca57'; ctx.fillRect(x + 3, y - 5, 4, 3);
+  } else if (mascot.state === 'play') {
+    ctx.fillStyle = '#ff4757'; ctx.beginPath(); ctx.arc(x + 13, y + 6 + Math.sin(mascot.bounce*4)*4, 4.5, 0, 7); ctx.fill();
   }
 }
 function drawBaby(b) {
-  let step = Math.sin(Date.now() * 0.016 * speedMult + b.delay), y = b.y + Math.abs(step) * -2.4;
-  ctx.fillStyle = '#ffe0bd'; ctx.fillRect(b.x - 4, y + 6 + step*1.8, 3, 4); ctx.fillRect(b.x + 1, y + 6 - step*1.8, 3, 4);
-  ctx.fillStyle = b.girl ? '#ff6b9d' : '#38a3ff'; ctx.beginPath(); ctx.arc(b.x, y + 3, 6.5, 0, 7); ctx.fill();
-  ctx.strokeStyle = '#3d2314'; ctx.lineWidth = 1; ctx.stroke();
-  ctx.fillStyle = '#ffe0bd'; ctx.beginPath(); ctx.arc(b.x, y - 4.5, 7.6, 0, 7); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#ff85a2'; ctx.beginPath(); ctx.arc(b.x - 4.5, y - 3.2, 1.8, 0, 7); ctx.arc(b.x + 4.5, y - 3.2, 1.8, 0, 7); ctx.fill();
-  ctx.fillStyle = '#2d1608'; ctx.beginPath(); ctx.arc(b.x - 2.5, y - 4.8, 1.5, 0, 7); ctx.arc(b.x + 2.5, y - 4.8, 1.5, 0, 7); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.fillRect(b.x - 3, y - 5.5, 1, 1); ctx.fillRect(b.x + 2, y - 5.5, 1, 1);
-  if (b.girl) {
-    ctx.fillStyle = '#5c3a21'; ctx.beginPath(); ctx.arc(b.x - 6.8, y - 8.5, 2.6, 0, 7); ctx.arc(b.x + 6.8, y - 8.5, 2.6, 0, 7); ctx.fill();
-    ctx.fillStyle = '#ff2a85'; ctx.fillRect(b.x - 4.8, y - 12.5, 9.6, 3.4);
-  } else {
-    ctx.fillStyle = '#0984e3'; ctx.beginPath(); ctx.arc(b.x, y - 8.5, 6.8, Math.PI, 0); ctx.fill(); ctx.fillRect(b.x, y - 9, 8.8, 2.2);
-  }
-  if (b.st === 'back') {
-    ctx.strokeStyle = '#ffe0bd'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(b.x - 5.5, y); ctx.lineTo(b.x - 6.5, y - 11); ctx.moveTo(b.x + 5.5, y); ctx.lineTo(b.x + 6.5, y - 11); ctx.stroke();
-    let bSize = cellSize * 0.88; drawGlassTile(b.tr, b.tc, b.x - bSize/2, y - 11 - bSize, bSize, b.ci, false);
-  }
+  let step = Math.sin(Date.now() * 0.016 * speedMult + b.delay), y = b.y + Math.abs(step) * -2;
+  ctx.fillStyle = '#ffe0bd'; ctx.fillRect(b.x - 3.5, y + 5 + step*1.5, 2.5, 3.5); ctx.fillRect(b.x + 1, y + 5 - step*1.5, 2.5, 3.5);
+  ctx.fillStyle = b.girl ? '#ff6b9d' : '#38a3ff'; ctx.beginPath(); ctx.arc(b.x, y + 2.5, 5.5, 0, 7); ctx.fill();
+  ctx.fillStyle = '#ffe0bd'; ctx.beginPath(); ctx.arc(b.x, y - 3.5, 6.2, 0, 7); ctx.fill();
+  ctx.fillStyle = '#2d1608'; ctx.beginPath(); ctx.arc(b.x - 2, y - 4, 1.2, 0, 7); ctx.arc(b.x + 2, y - 4, 1.2, 0, 7); ctx.fill();
+  if (b.girl) { ctx.fillStyle = '#ff2a85'; ctx.fillRect(b.x - 4, y - 10.5, 8, 2.8); }
+  else { ctx.fillStyle = '#0984e3'; ctx.beginPath(); ctx.arc(b.x, y - 7, 5.5, Math.PI, 0); ctx.fill(); }
+  if (b.st === 'back') drawVoxelBlock(b.x - cellSize/2, y - 10 - cellSize, cellSize, palette[b.ci].hex, false);
 }
 function loop() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.clearRect(0, 0, canvas.width, canvas.height); updateMascot();
   for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) {
     let v = grid[r][c], x = offsetX + c * cellSize, y = offsetY + r * cellSize;
-    if (v >= 0) drawGlassTile(r, c, x, y, cellSize, v, false);
-    else if (v === -2) drawGlassTile(r, c, x, y, cellSize, lockedColor[r][c], true);
+    if (v >= 0) drawVoxelBlock(x, y, cellSize, palette[v].hex, false);
+    else if (v === -2) drawVoxelBlock(x, y, cellSize, palette[lockedColor[r][c]].hex, true);
   }
   let recheck = false;
   for (let i = ants.length - 1; i >= 0; i--) {
@@ -390,16 +442,12 @@ function loop() {
     let targetPt = a.st === 'to' ? a.path[a.stepIdx] : (a.stepIdx >= 0 ? a.path[a.stepIdx] : { x: canvas.width/2, y: canvas.height+22 });
     let dx = targetPt.x - a.x, dy = targetPt.y - a.y, dist = Math.hypot(dx, dy), spd = 2.5 * speedMult;
     if (dist < spd + 1) {
-      if (a.st === 'to') {
-        if (a.stepIdx < a.path.length - 1) a.stepIdx++;
-        else { grid[a.tr][a.tc] = -1; a.st = 'back'; a.stepIdx = a.path.length - 2; recheck = true; }
-      } else {
-        if (a.stepIdx >= 0) a.stepIdx--;
-        else { if (launchSlots[a.slotIdx]) launchSlots[a.slotIdx].activeAnts--; ants.splice(i, 1); recheck = true; continue; }
-      }
+      if (a.st === 'to') { if (a.stepIdx < a.path.length - 1) a.stepIdx++; else { grid[a.tr][a.tc] = -1; a.st = 'back'; a.stepIdx = a.path.length - 2; recheck = true; } }
+      else { if (a.stepIdx >= 0) a.stepIdx--; else { if (launchSlots[a.slotIdx]) launchSlots[a.slotIdx].activeAnts--; ants.splice(i, 1); recheck = true; continue; } }
     } else { a.x += (dx/dist)*spd; a.y += (dy/dist)*spd; }
     drawBaby(a);
   }
+  drawMascotAndMesses();
   if (recheck) processLaunchSlots();
   requestAnimationFrame(loop);
 }

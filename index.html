@@ -4,78 +4,72 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>BB積木搬運工 5.0</title>
+<title>BB高清積木 6.0</title>
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
   body {
     margin: 0; padding: 0; background: #ffeaa7; font-family: -apple-system, sans-serif;
     display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-    height: 100dvh; overflow: hidden; color: #4a3b2c;
+    height: 100dvh; overflow: hidden; color: #3d2314;
   }
   header {
-    width: 100%; padding: 8px 10px; background: #fdcb6e; display: flex;
-    justify-content: space-between; align-items: center; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    width: 100%; padding: 7px 12px; background: #fdcb6e; display: flex;
+    justify-content: space-between; align-items: center; border-bottom: 2px solid #d49b35;
   }
-  h1 { margin: 0; font-size: 15px; color: #593a1a; }
-  .btn-group { display: flex; gap: 5px; align-items: center; }
+  h1 { margin: 0; font-size: 15px; font-weight: 900; color: #3d2314; }
+  .btn-group { display: flex; gap: 6px; align-items: center; }
   .btn {
-    background: #e17055; color: white; border: none; padding: 6px 10px;
-    border-radius: 16px; font-size: 12px; font-weight: bold; cursor: pointer;
-    box-shadow: 0 3px 0 #b33939;
+    background: #ff6b6b; color: white; border: 2px solid #3d2314; padding: 5px 10px;
+    border-radius: 14px; font-size: 12px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 3px 0 #3d2314;
   }
-  .btn:active { transform: translateY(2px); }
-  #launch-area { width: 100%; max-width: 420px; padding: 6px 12px 0; text-align: center; }
-  .area-label { font-size: 11px; color: #78532a; margin-bottom: 4px; font-weight: bold; }
-  #launch-pad {
-    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
-    background: #e5b567; padding: 6px; border-radius: 14px; box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);
+  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #3d2314; }
+  #game-area {
+    flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; padding: 4px;
   }
-  .launch-slot {
-    height: 44px; background: rgba(255,255,255,0.55); border-radius: 10px;
-    border: 2px dashed #b38442; display: flex; align-items: center; justify-content: center;
-    position: relative;
-  }
-  #game-area { flex: 1; display: flex; align-items: center; justify-content: center; }
   canvas {
-    background: #ffffff; border-radius: 16px; border: 4px solid #e5b567;
-    box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+    background: #fffdf9; border-radius: 14px; border: 3px solid #3d2314;
+    box-shadow: 0 5px 0 rgba(61,35,20,0.25);
   }
-  #waiting-container {
-    width: 100%; max-width: 420px; padding: 6px 12px 14px; background: #f6c978;
-    border-top-left-radius: 22px; border-top-right-radius: 22px;
-    box-shadow: 0 -3px 10px rgba(0,0,0,0.1);
+  #bottom-deck {
+    width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 12px; padding: 0 10px 12px;
   }
-  #queues-grid {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; height: 142px; margin-top: 4px;
+  #launch-box {
+    background: #f6c978; padding: 6px 8px; border-radius: 14px; border: 2.5px solid #3d2314;
+    box-shadow: 0 4px 0 rgba(61,35,20,0.2);
   }
+  .box-title { font-size: 11px; font-weight: 900; color: #3d2314; text-align: center; margin-bottom: 4px; }
+  #launch-pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .launch-slot {
+    height: 42px; background: #fff8e7; border-radius: 9px;
+    border: 2px dashed #8c5828; display: flex; align-items: center; justify-content: center;
+  }
+  #waiting-box {
+    background: #e8b059; padding: 8px; border-radius: 16px; border: 2.5px solid #3d2314;
+    box-shadow: 0 4px 0 #3d2314;
+  }
+  #queues-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; height: 116px; }
   .queue-col {
-    display: flex; flex-direction: column; gap: 6px; align-items: center;
-    background: rgba(120,70,15,0.14); padding: 6px; border-radius: 12px;
+    display: flex; flex-direction: column; gap: 5px; align-items: center;
+    background: rgba(61,35,20,0.12); padding: 5px; border-radius: 10px;
   }
   .crate {
-    width: 100%; height: 46px; border-radius: 11px; display: flex; align-items: center; justify-content: center;
-    font-size: 18px; font-weight: 900; color: white; text-shadow: 0 1px 3px rgba(0,0,0,0.85);
-    transition: transform 0.12s;
+    width: 100%; height: 42px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 900; color: #ffffff;
+    -webkit-text-stroke: 1px #2d1608; text-shadow: 0 2px 0 #2d1608;
+    border: 2.5px solid #2d1608;
+    box-shadow: inset 0 3px 0 rgba(255,255,255,0.6), inset 0 -3px 0 rgba(0,0,0,0.25), 0 3px 0 #2d1608;
   }
-  .crate.active {
-    cursor: pointer; border: 2.5px solid #fff200;
-    box-shadow: inset 0 3px 0 rgba(255,255,255,0.55), 0 5px 0 rgba(0,0,0,0.4), 0 0 8px rgba(255,242,0,0.6);
-  }
-  .crate.active:active { transform: scale(0.92) translateY(3px); }
-  .crate.locked {
-    width: 88%; height: 28px; font-size: 12px; opacity: 0.42; filter: brightness(0.75);
-    pointer-events: none; border: 1px solid rgba(255,255,255,0.3); box-shadow: 0 2px 0 rgba(0,0,0,0.25);
-  }
-  .crate.in-launch {
-    width: 100%; height: 100%; font-size: 16px; border: 2px solid #ffffff;
-    box-shadow: inset 0 2px 0 rgba(255,255,255,0.5), 0 3px 0 rgba(0,0,0,0.3);
-  }
-  @keyframes popIn {
-    0% { transform: translateY(70px) scale(0.5); opacity: 0.2; }
-    70% { transform: translateY(-6px) scale(1.12); opacity: 1; }
+  .crate.active { cursor: pointer; }
+  .crate.active:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255,255,255,0.5), 0 1px 0 #2d1608; }
+  .crate.locked { width: 88%; height: 25px; font-size: 12px; opacity: 0.45; filter: brightness(0.75); pointer-events: none; }
+  .crate.in-launch { width: 100%; height: 100%; font-size: 16px; }
+  @keyframes jumpUp {
+    0% { transform: translateY(65px) scale(0.6); opacity: 0.3; }
+    65% { transform: translateY(-6px) scale(1.1); opacity: 1; }
     100% { transform: translateY(0) scale(1); opacity: 1; }
   }
-  .fly-anim { animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+  .fly-anim { animation: jumpUp 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
   #file-input { display: none; }
   #overlay {
     position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: none;
@@ -85,28 +79,30 @@
 </head>
 <body>
 <header>
-  <h1>🧸 BB積木 5.0</h1>
+  <h1>🧸 BB高清積木 6.0</h1>
   <div class="btn-group">
-    <button class="btn" id="speed-btn" style="background:#00b894;box-shadow:0 3px 0 #00896f;" onclick="toggleSpeed()">1x</button>
-    <button class="btn" style="background:#636e72;box-shadow:0 3px 0 #2d3436;" onclick="restartCurrent()">重玩</button>
+    <button class="btn" id="speed-btn" style="background:#1dd1a1;color:#2d1608;" onclick="toggleSpeed()">1x</button>
+    <button class="btn" style="background:#8395a7;" onclick="restartCurrent()">重玩</button>
     <label class="btn" for="file-input">📷 相片</label>
   </div>
   <input type="file" id="file-input" accept="image/*">
 </header>
-<div id="launch-area">
-  <div class="area-label">🚀 出發區（最多 5 隊同時出發，搬完先空出一格）</div>
-  <div id="launch-pad">
-    <div class="launch-slot" id="slot-0"></div><div class="launch-slot" id="slot-1"></div>
-    <div class="launch-slot" id="slot-2"></div><div class="launch-slot" id="slot-3"></div>
-    <div class="launch-slot" id="slot-4"></div>
+<div id="game-area"><canvas id="gameCanvas" width="336" height="336"></canvas></div>
+<div id="bottom-deck">
+  <div id="launch-box">
+    <div class="box-title">🚀 出發區（最多 5 隊，全部搬完折返先空出一格）</div>
+    <div id="launch-pad">
+      <div class="launch-slot" id="slot-0"></div><div class="launch-slot" id="slot-1"></div>
+      <div class="launch-slot" id="slot-2"></div><div class="launch-slot" id="slot-3"></div>
+      <div class="launch-slot" id="slot-4"></div>
+    </div>
   </div>
-</div>
-<div id="game-area"><canvas id="gameCanvas" width="348" height="348"></canvas></div>
-<div id="waiting-container">
-  <div class="area-label" style="text-align:center;margin:0;">⏳ 等候區（點擊發光亮框方塊跳入出發區）</div>
-  <div id="queues-grid">
-    <div class="queue-col" id="col-0"></div><div class="queue-col" id="col-1"></div>
-    <div class="queue-col" id="col-2"></div><div class="queue-col" id="col-3"></div>
+  <div id="waiting-box">
+    <div class="box-title">⏳ 預備區（點擊最頂層方塊跳入出發區）</div>
+    <div id="queues-grid">
+      <div class="queue-col" id="col-0"></div><div class="queue-col" id="col-1"></div>
+      <div class="queue-col" id="col-2"></div><div class="queue-col" id="col-3"></div>
+    </div>
   </div>
 </div>
 <div id="overlay">
@@ -116,46 +112,40 @@
 <script>
 const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
 const fileInput = document.getElementById('file-input'), overlay = document.getElementById('overlay');
-const GRID_SIZE = 36, LAUNCH_MAX = 5, NUM_COLS = 4;
+const GRID_SIZE = 18, LAUNCH_MAX = 5, NUM_COLS = 4;
 let palette = [], initialGrid = [], initialQueues = [], grid = [], lockedColor = [], queues = [[],[],[],[]], launchSlots = [null,null,null,null,null], ants = [], isGameOver = false;
-let speedMult = 1;
+let speedMult = 1, hdCanvas = document.createElement('canvas');
 const cellSize = Math.floor((canvas.width - 28) / GRID_SIZE);
 const offsetX = Math.floor((canvas.width - GRID_SIZE * cellSize) / 2);
 const offsetY = Math.floor((canvas.height - GRID_SIZE * cellSize) / 2);
+hdCanvas.width = GRID_SIZE * cellSize; hdCanvas.height = GRID_SIZE * cellSize;
 
 function toggleSpeed() {
   speedMult = speedMult >= 4 ? 1 : speedMult + 1;
   document.getElementById('speed-btn').innerText = speedMult + 'x';
 }
 
-function brightenColor(rgb) {
-  let avg = (rgb[0] + rgb[1] + rgb[2]) / 3;
-  return rgb.map(v => Math.max(0, Math.min(255, Math.round((avg + (v - avg) * 1.35) * 1.12 + 12))));
-}
-
-function extractPalette(pixels, k = 10) {
+function extractPalette(pixels, k = 8) {
   if (!pixels.length) return [{ rgb: new Array(255, 118, 117), hex: '#ff7675' }];
-  let step = Math.max(1, Math.floor(pixels.length / 500));
-  let sample = pixels.filter((_, idx) => idx % step === 0);
-  let centroids = Array.from({ length: k }, (_, i) => [...sample[Math.floor((i / k) * sample.length)]]);
-  for (let iter = 0; iter < 8; iter++) {
-    let clusters = Array.from({ length: k }, () => []);
-    for (let p of sample) {
-      let minDist = Infinity, best = 0;
-      centroids.forEach((c, i) => {
-        let d = (p[0]-c[0])**2 + (p[1]-c[1])**2 + (p[2]-c[2])**2;
-        if (d < minDist) { minDist = d; best = i; }
-      });
-      clusters[best].push(p);
-    }
-    clusters.forEach((cl, i) => {
-      if (cl.length) {
-        let s = cl.reduce((a, b) => new Array(a[0]+b[0], a[1]+b[1], a[2]+b[2]), new Array(0, 0, 0));
-        centroids[i] = brightenColor(s.map(v => Math.round(v / cl.length)));
-      }
-    });
+  let buckets = new Map();
+  for (let p of pixels) {
+    let key = `${Math.floor(p[0]/32)},${Math.floor(p[1]/32)},${Math.floor(p[2]/32)}`;
+    if (!buckets.has(key)) buckets.set(key, { sum: new Array(0,0,0), count: 0 });
+    let b = buckets.get(key);
+    b.sum[0] += p[0]; b.sum[1] += p[1]; b.sum[2] += p[2]; b.count++;
   }
-  return centroids.map(rgb => ({ rgb, hex: `rgb(${rgb[0]},${rgb[1]},${rgb[2]})` }));
+  let sorted = Array.from(buckets.values()).sort((a, b) => b.count - a.count);
+  let chosen = [];
+  for (let item of sorted) {
+    let avgRgb = item.sum.map(v => Math.round(v / item.count));
+    if (!chosen.some(c => Math.hypot(c[0]-avgRgb[0], c[1]-avgRgb[1], c[2]-avgRgb[2]) < 45)) chosen.push(avgRgb);
+    if (chosen.length >= k) break;
+  }
+  while (chosen.length < Math.min(k, sorted.length)) {
+    let item = sorted[chosen.length];
+    chosen.push(item.sum.map(v => Math.round(v / item.count)));
+  }
+  return chosen.map(rgb => ({ rgb, hex: `rgb(${rgb[0]},${rgb[1]},${rgb[2]})` }));
 }
 
 function closestColorIndex(r, g, b) {
@@ -188,8 +178,9 @@ function findPerimeterPath(tr, tc) {
       let nr = r + dr, nc = c + dc;
       if (nr >= 0 && nr <= GRID_SIZE + 1 && nc >= 0 && nc <= GRID_SIZE + 1 && !visited[nr][nc]) {
         let gr = nr - 1, gc = nc - 1;
-        let isWalkable = (gr < 0 || gr >= GRID_SIZE || gc < 0 || gc >= GRID_SIZE || grid[gr][gc] === -1);
-        if (isWalkable) { visited[nr][nc] = true; parent[nr][nc] = new Array(r, c); q.push(new Array(nr, nc)); }
+        if (gr < 0 || gr >= GRID_SIZE || gc < 0 || gc >= GRID_SIZE || grid[gr][gc] === -1) {
+          visited[nr][nc] = true; parent[nr][nc] = new Array(r, c); q.push(new Array(nr, nc));
+        }
       }
     }
   }
@@ -205,56 +196,56 @@ function findPerimeterPath(tr, tc) {
   return path;
 }
 function initDefaultLevel() {
-  palette = new Array(
-    { rgb: new Array(255, 220, 60), hex: '#ffdc3c' }, { rgb: new Array(55, 65, 85), hex: '#374155' },
-    { rgb: new Array(255, 85, 100), hex: '#ff5564' }, { rgb: new Array(255, 175, 25), hex: '#ffaf19' }
-  );
-  let g = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(-1));
-  for (let r = 8; r < 30; r++) for (let c = 8; c < 28; c++) {
-    let dist = Math.hypot(r - 19, c - 17.5);
-    if (dist < 10.5) g[r][c] = dist > 8.5 ? 3 : 0;
-  }
-  for (let i = 0; i < 8; i++) {
-    g[3+i][6+i] = i < 3 ? 1 : 0; g[4+i][6+i] = i < 3 ? 1 : 0;
-    g[3+i][29-i] = i < 3 ? 1 : 0; g[4+i][29-i] = i < 3 ? 1 : 0;
-  }
-  g[16][13] = 1; g[16][22] = 1; g[20][11] = 2; g[20][24] = 2;
-  setupLevelFromGrid(g);
+  const hCtx = hdCanvas.getContext('2d');
+  let grad = hCtx.createLinearGradient(0, 0, hdCanvas.width, hdCanvas.height);
+  grad.addColorStop(0, '#ff9ff3'); grad.addColorStop(0.5, '#feca57'); grad.addColorStop(1, '#48dbfb');
+  hCtx.fillStyle = grad; hCtx.fillRect(0, 0, hdCanvas.width, hdCanvas.height);
+  hCtx.fillStyle = '#ff6b6b'; hCtx.beginPath(); hCtx.arc(hdCanvas.width/2, hdCanvas.height/2, hdCanvas.width*0.32, 0, Math.PI*2); hCtx.fill();
+  processHdCanvas();
 }
 
 fileInput.addEventListener('change', (e) => {
   const file = e.target.files[0]; if (!file) return;
   const img = new Image();
   img.onload = () => {
-    const tc = document.createElement('canvas'); tc.width = GRID_SIZE; tc.height = GRID_SIZE;
-    const tCtx = tc.getContext('2d'), minS = Math.min(img.width, img.height);
-    tCtx.filter = 'brightness(1.1) contrast(1.15) saturate(1.35)';
-    tCtx.drawImage(img, (img.width - minS)/2, (img.height - minS)/2, minS, minS, 0, 0, GRID_SIZE, GRID_SIZE);
-    const data = tCtx.getImageData(0, 0, GRID_SIZE, GRID_SIZE).data;
-    let raw = [];
-    for (let i = 0; i < data.length; i += 4) if (data[i+3] > 128) raw.push(new Array(data[i], data[i+1], data[i+2]));
-    palette = extractPalette(raw, 10);
-    let g = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(-1));
-    for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) {
-      let idx = (r * GRID_SIZE + c) * 4;
-      if (data[idx+3] > 128) g[r][c] = closestColorIndex(data[idx], data[idx+1], data[idx+2]);
-    }
-    setupLevelFromGrid(g);
+    const hCtx = hdCanvas.getContext('2d'), minS = Math.min(img.width, img.height);
+    hCtx.clearRect(0, 0, hdCanvas.width, hdCanvas.height);
+    hCtx.drawImage(img, (img.width - minS)/2, (img.height - minS)/2, minS, minS, 0, 0, hdCanvas.width, hdCanvas.height);
+    processHdCanvas();
   };
   img.src = URL.createObjectURL(file);
 });
 
+function processHdCanvas() {
+  const hCtx = hdCanvas.getContext('2d');
+  let blockColors = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
+  let allSamples = [];
+  for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) {
+    let data = hCtx.getImageData(c * cellSize, r * cellSize, cellSize, cellSize).data;
+    let sr = 0, sg = 0, sb = 0, cnt = 0;
+    for (let i = 0; i < data.length; i += 4) { sr += data[i]; sg += data[i+1]; sb += data[i+2]; cnt++; }
+    let avg = new Array(Math.round(sr/cnt), Math.round(sg/cnt), Math.round(sb/cnt));
+    blockColors[r][c] = avg; allSamples.push(avg);
+  }
+  palette = extractPalette(allSamples, 8);
+  let g = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(-1));
+  for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) {
+    let rgb = blockColors[r][c]; g[r][c] = closestColorIndex(rgb[0], rgb[1], rgb[2]);
+  }
+  setupLevelFromGrid(g);
+}
+
 function setupLevelFromGrid(sourceGrid) {
   initialGrid = sourceGrid.map(r => [...r]);
   let sim = sourceGrid.map(r => [...r]), ordered = [], safety = 0;
-  while (safety++ < 1000) {
+  while (safety++ < 600) {
     let exp = Array.from({ length: palette.length }, () => []), hasAny = false;
     for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++)
       if (sim[r][c] >= 0) { hasAny = true; if (isExposed(r, c, sim)) exp[sim[r][c]].push({ r, c }); }
     if (!hasAny) break;
     let best = 0, max = 0;
     exp.forEach((l, i) => { if (l.length > max) { max = l.length; best = i; } });
-    let take = Math.min(max, Math.floor(Math.random() * 16) + 14);
+    let take = Math.min(max, Math.floor(Math.random() * 7) + 6);
     exp[best].slice(0, take).forEach(p => sim[p.r][p.c] = -1);
     ordered.push({ colorIdx: best, count: take });
   }
@@ -297,11 +288,10 @@ function renderUI(justAddedSlot = -1) {
 function launchCrate(colIdx) {
   if (isGameOver || queues[colIdx].length === 0) return;
   let freeIdx = launchSlots.findIndex(s => s === null);
-  if (freeIdx === -1) return; // 出發區滿 5 格，必須等其中一隊全部行完返嚟
+  if (freeIdx === -1) return;
   let cr = queues[colIdx].shift();
   launchSlots[freeIdx] = { colorIdx: cr.colorIdx, count: cr.count, activeAnts: 0 };
-  renderUI(freeIdx);
-  processLaunchSlots();
+  renderUI(freeIdx); processLaunchSlots();
 }
 
 function processLaunchSlots() {
@@ -320,7 +310,6 @@ function processLaunchSlots() {
       });
       slot.count -= take.length;
     }
-    // 只有當剩餘數量為 0 且該隊所有 BB 全部行完折返（activeAnts === 0），先清空呢一格出發區！
     if (slot.count === 0 && slot.activeAnts === 0) launchSlots[sIdx] = null;
   }
   renderUI(-1); checkState();
@@ -329,38 +318,42 @@ function processLaunchSlots() {
 function checkState() {
   if (isGameOver) return;
   let rem = grid.flat().filter(v => v >= 0 || v === -2).length;
-  if (rem === 0 && ants.length === 0) { isGameOver = true; document.getElementById('ov-title').innerText = '🎉 BB積木大成功！'; document.getElementById('ov-desc').innerText = '所有積木已經整齊搬空！'; overlay.style.display = 'flex'; }
+  if (rem === 0 && ants.length === 0) { isGameOver = true; document.getElementById('ov-title').innerText = '🎉 BB高清積木大成功！'; document.getElementById('ov-desc').innerText = '所有積木已經整齊搬空！'; overlay.style.display = 'flex'; }
   else if (launchSlots.every(s => s !== null) && ants.length === 0) {
     let canMove = launchSlots.some(s => s.count > 0 && grid.some((row, r) => row.some((v, c) => v === s.colorIdx && isExposed(r, c))));
-    if (!canMove) {
-      isGameOver = true; document.getElementById('ov-title').innerText = '💀 出發區已滿！'; document.getElementById('ov-desc').innerText = '5 格出發區全部卡住，試下調整出發次序！'; overlay.style.display = 'flex';
-    }
+    if (!canMove) { isGameOver = true; document.getElementById('ov-title').innerText = '💀 出發區已滿！'; document.getElementById('ov-desc').innerText = '5 格出發區全部卡住，試下調整出發次序！'; overlay.style.display = 'flex'; }
   }
 }
 
-function drawBlock(x, y, size, hex, isTarget) {
-  ctx.fillStyle = hex; ctx.fillRect(x, y, size, size);
-  ctx.fillStyle = 'rgba(255,255,255,0.32)'; ctx.fillRect(x + 0.5, y + 0.5, size - 1, 1.5); // 輕薄頂部高光
-  ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 0.6; ctx.strokeRect(x + 0.3, y + 0.3, size - 0.6, size - 0.6); // 輕薄亮邊
+function drawHdBlock(r, c, dx, dy, size, isTarget) {
+  ctx.drawImage(hdCanvas, c * cellSize, r * cellSize, cellSize, cellSize, dx, dy, size, size);
+  ctx.fillStyle = 'rgba(255,255,255,0.38)'; ctx.fillRect(dx + 0.5, dy + 0.5, size - 1, 2);
+  ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(dx + 0.5, dy + size - 2.5, size - 1, 2);
+  ctx.strokeStyle = 'rgba(45,22,8,0.45)'; ctx.lineWidth = 0.8; ctx.strokeRect(dx + 0.4, dy + 0.4, size - 0.8, size - 0.8);
   if (isTarget) {
     let pulse = 0.5 + 0.5 * Math.sin(Date.now() * 0.015);
-    ctx.strokeStyle = `rgba(255,255,255,${0.6 + pulse*0.4})`; ctx.lineWidth = 1.8; ctx.strokeRect(x + 1, y + 1, size - 2, size - 2);
+    ctx.strokeStyle = `rgba(255,242,0,${0.65 + pulse*0.35})`; ctx.lineWidth = 2; ctx.strokeRect(dx + 1, dy + 1, size - 2, size - 2);
   }
 }
 
 function drawBaby(b) {
-  let step = Math.sin(Date.now() * 0.016 * speedMult + b.delay), y = b.y + Math.abs(step) * -2.5;
-  ctx.fillStyle = '#ffe0bd'; ctx.fillRect(b.x - 4.5, y + 10 + step*2, 3.5, 4.5); ctx.fillRect(b.x + 1, y + 10 - step*2, 3.5, 4.5);
-  ctx.fillStyle = b.girl ? '#ff6b81' : '#1e90ff'; ctx.beginPath(); ctx.arc(b.x, y + 5, 7.5, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#ffe0bd'; ctx.beginPath(); ctx.arc(b.x, y - 4.5, 8.8, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = 'rgba(80,40,10,0.35)'; ctx.lineWidth = 1; ctx.stroke();
-  ctx.fillStyle = '#ff7eb3'; ctx.beginPath(); ctx.arc(b.x - 5.2, y - 3.5, 2, 0, Math.PI*2); ctx.arc(b.x + 5.2, y - 3.5, 2, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(b.x - 3, y - 5.5, 1.3, 0, Math.PI*2); ctx.arc(b.x + 3, y - 5.5, 1.3, 0, Math.PI*2); ctx.fill();
-  if (b.girl) { ctx.fillStyle = '#ff1e7a'; ctx.fillRect(b.x - 5, y - 14.5, 10, 4); }
-  else { ctx.strokeStyle = '#4a2e16'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(b.x, y - 13); ctx.quadraticCurveTo(b.x + 4, y - 18, b.x + 1.5, y - 19.5); ctx.stroke(); }
+  let step = Math.sin(Date.now() * 0.016 * speedMult + b.delay), y = b.y + Math.abs(step) * -2.2;
+  ctx.fillStyle = '#ffdfc4'; ctx.fillRect(b.x - 4, y + 6 + step*1.8, 3, 4); ctx.fillRect(b.x + 1, y + 6 - step*1.8, 3, 4);
+  ctx.fillStyle = palette[b.ci].hex; ctx.beginPath(); ctx.arc(b.x, y + 3, 6.2, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#2d1608'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = '#ffdfc4'; ctx.beginPath(); ctx.arc(b.x, y - 4, 7.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ff85a2'; ctx.beginPath(); ctx.arc(b.x - 4.2, y - 3, 1.6, 0, Math.PI*2); ctx.arc(b.x + 4.2, y - 3, 1.6, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#2d1608'; ctx.beginPath(); ctx.arc(b.x - 2.4, y - 4.5, 1.4, 0, Math.PI*2); ctx.arc(b.x + 2.4, y - 4.5, 1.4, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillRect(b.x - 2.8, y - 5.2, 0.9, 0.9); ctx.fillRect(b.x + 2, y - 5.2, 0.9, 0.9);
+  if (b.girl) {
+    ctx.fillStyle = '#4a2e16'; ctx.beginPath(); ctx.arc(b.x - 6.5, y - 8, 2.5, 0, Math.PI*2); ctx.arc(b.x + 6.5, y - 8, 2.5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#ff2a85'; ctx.fillRect(b.x - 4.5, y - 12, 9, 3.2);
+  } else {
+    ctx.fillStyle = '#ff9f43'; ctx.beginPath(); ctx.arc(b.x, y - 8, 6.5, Math.PI, 0); ctx.fill(); ctx.fillRect(b.x, y - 8.5, 8.5, 2);
+  }
   if (b.st === 'back') {
-    ctx.strokeStyle = '#ffe0bd'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(b.x - 6, y + 1); ctx.lineTo(b.x - 7, y - 14); ctx.moveTo(b.x + 6, y + 1); ctx.lineTo(b.x + 7, y - 14); ctx.stroke();
-    drawBlock(b.x - 6.5, y - 25, 13, palette[b.ci].hex, false);
+    ctx.strokeStyle = '#ffdfc4'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(b.x - 5, y); ctx.lineTo(b.x - 6, y - 11); ctx.moveTo(b.x + 5, y); ctx.lineTo(b.x + 6, y - 11); ctx.stroke();
+    let bSize = cellSize * 0.85; drawHdBlock(b.tr, b.tc, b.x - bSize/2, y - 11 - bSize, bSize, false);
   }
 }
 
@@ -368,24 +361,21 @@ function loop() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) {
     let v = grid[r][c], x = offsetX + c * cellSize, y = offsetY + r * cellSize;
-    if (v >= 0) drawBlock(x, y, cellSize, palette[v].hex, false);
-    else if (v === -2) drawBlock(x, y, cellSize, palette[lockedColor[r][c]].hex, true);
+    if (v >= 0) drawHdBlock(r, c, x, y, cellSize, false);
+    else if (v === -2) drawHdBlock(r, c, x, y, cellSize, true);
   }
   let recheck = false;
   for (let i = ants.length - 1; i >= 0; i--) {
     let a = ants[i]; if (a.delay > 0) { a.delay -= speedMult; continue; }
     let targetPt = a.st === 'to' ? a.path[a.stepIdx] : (a.stepIdx >= 0 ? a.path[a.stepIdx] : { x: canvas.width/2, y: canvas.height+22 });
-    let dx = targetPt.x - a.x, dy = targetPt.y - a.y, dist = Math.hypot(dx, dy), spd = 2.6 * speedMult;
+    let dx = targetPt.x - a.x, dy = targetPt.y - a.y, dist = Math.hypot(dx, dy), spd = 2.4 * speedMult;
     if (dist < spd + 1) {
       if (a.st === 'to') {
         if (a.stepIdx < a.path.length - 1) a.stepIdx++;
         else { grid[a.tr][a.tc] = -1; a.st = 'back'; a.stepIdx = a.path.length - 2; recheck = true; }
       } else {
         if (a.stepIdx >= 0) a.stepIdx--;
-        else {
-          if (launchSlots[a.slotIdx]) launchSlots[a.slotIdx].activeAnts--;
-          ants.splice(i, 1); recheck = true; continue;
-        }
+        else { if (launchSlots[a.slotIdx]) launchSlots[a.slotIdx].activeAnts--; ants.splice(i, 1); recheck = true; continue; }
       }
     } else { a.x += (dx/dist)*spd; a.y += (dy/dist)*spd; }
     drawBaby(a);

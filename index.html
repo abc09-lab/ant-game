@@ -512,29 +512,56 @@ function updateFamily() {
 }
 
 function drawActors() {
-  for (let m of messes) { ctx.fillStyle = '#795548'; ctx.beginPath(); ctx.ellipse(m.x, m.y+3, 7, 3.5, 0, 0, 7); ctx.ellipse(m.x, m.y, 4.5, 2.5, 0, 0, 7); ctx.fill(); }
+  for (let m of messes) {
+    ctx.fillStyle = '#795548'; ctx.beginPath(); ctx.ellipse(m.x, m.y+3, 7, 3.5, 0, 0, 7); ctx.ellipse(m.x, m.y, 4.5, 2.5, 0, 0, 7); ctx.fill();
+  }
   let ageMonth = (curLvl - 1) % 13;
   for (let f of family) {
     if (f.inQueue) continue;
     let step = Math.sin(f.phase), y = f.y + Math.abs(step) * -2;
     if (f.role === 'dad') {
-      ctx.fillStyle = '#1e272e'; ctx.beginPath(); ctx.roundRect(f.x-9, y+1, 18, 17, 4); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(f.x-4, y+1); ctx.lineTo(f.x+4, y+1); ctx.lineTo(f.x, y+13); ctx.fill();
-      ctx.fillStyle = '#ffe0bd'; ctx.beginPath(); ctx.arc(f.x, y-9, 11, 0, 7); ctx.fill();
-      ctx.fillStyle = '#4e342e'; ctx.beginPath(); ctx.arc(f.x, y-12, 11.5, 3, 6.4); ctx.fill();
-      ctx.strokeStyle = '#1e272e'; ctx.lineWidth = 1.4; ctx.strokeRect(f.x-8, y-11, 6.5, 4.5); ctx.strokeRect(f.x+1.5, y-11, 6.5, 4.5);
+      // 1. 黑西褲腳 + 燕尾禮服 + 白馬甲 + 粉紅襟花
+      ctx.strokeStyle = '#1e272e'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(f.x-3.5, y+15); ctx.lineTo(f.x-4.5, y+23+step*2); ctx.moveTo(f.x+3.5, y+15); ctx.lineTo(f.x+4.5, y+23-step*2); ctx.stroke();
+      ctx.fillStyle = '#1e272e'; ctx.beginPath(); ctx.roundRect(f.x-9.5, y+1, 19, 16, 4); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(f.x-4.5, y+1); ctx.lineTo(f.x+4.5, y+1); ctx.lineTo(f.x, y+14); ctx.fill();
+      ctx.fillStyle = '#ff6b9d'; ctx.beginPath(); ctx.arc(f.x-5, y+5, 2.2, 0, 7); ctx.fill();
+      // 2. 膚色圓臉（最先畫臉，再畫上面頭髮同眼鏡）
+      ctx.fillStyle = '#ffe0bd'; ctx.beginPath(); ctx.arc(f.x, y-9, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#3d2314'; ctx.lineWidth = 1; ctx.stroke();
+      // 3. 三七分界韓系微捲髮（只覆蓋頭頂上半部 Math.PI 到 Math.PI*2）
+      ctx.fillStyle = '#4e342e'; ctx.beginPath(); ctx.arc(f.x, y-10.5, 11.4, Math.PI * 0.95, Math.PI * 2.05); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(f.x-4.5, y-15, 6, 3.8, -0.2, 0, 7); ctx.ellipse(f.x+5.5, y-14, 4.8, 3.2, 0.25, 0, 7); ctx.fill();
+      // 4. 粗框眼鏡 + 眼睛 + 微笑嘴巴
+      ctx.strokeStyle = '#1e272e'; ctx.lineWidth = 1.5; ctx.strokeRect(f.x-8.5, y-11, 6.8, 4.5); ctx.strokeRect(f.x+1.7, y-11, 6.8, 4.5);
+      ctx.beginPath(); ctx.moveTo(f.x-1.7, y-9); ctx.lineTo(f.x+1.7, y-9); ctx.stroke();
+      ctx.fillStyle = '#1e272e'; ctx.beginPath(); ctx.arc(f.x-5.1, y-8.8, 1.3, 0, 7); ctx.arc(f.x+5.1, y-8.8, 1.3, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(f.x, y-4.5, 2.5, 0.2, Math.PI - 0.2); ctx.stroke();
     } else if (f.role === 'mom') {
-      ctx.fillStyle = '#3d2314'; ctx.beginPath(); ctx.arc(f.x, y-6, 13.5, 0, 7); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(f.x-6, y+2); ctx.lineTo(f.x+6, y+2); ctx.lineTo(f.x+13, y+19); ctx.lineTo(f.x-13, y+19); ctx.fill();
-      ctx.fillStyle = '#ffe0bd'; ctx.beginPath(); ctx.arc(f.x, y-9, 10.5, 0, 7); ctx.fill();
-      ctx.fillStyle = '#ff9ff3'; ctx.beginPath(); ctx.arc(f.x, y+9, 5.5, 0, 7); ctx.fill();
+      // 1. 披肩長捲髮背影 + 白色蓬蓬婚紗
+      ctx.fillStyle = '#3d2314'; ctx.beginPath(); ctx.arc(f.x, y-6, 13.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(f.x-6.5, y+2); ctx.lineTo(f.x+6.5, y+2); ctx.lineTo(f.x+14, y+20); ctx.lineTo(f.x-14, y+20); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#dfe6e9'; ctx.lineWidth = 1; ctx.stroke();
+      // 2. 膚色圓臉（蓋喺長髮前面）
+      ctx.fillStyle = '#ffe0bd'; ctx.beginPath(); ctx.arc(f.x, y-9, 10.8, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#3d2314'; ctx.lineWidth = 1; ctx.stroke();
+      // 3. 八字瀏海 + 大眼睛 + 紅腮紅 + 微笑 + 粉嫩花球
+      ctx.fillStyle = '#3d2314'; ctx.beginPath(); ctx.arc(f.x, y-11, 11.2, Math.PI * 1.05, Math.PI * 1.95); ctx.fill();
+      ctx.fillStyle = '#ff85a2'; ctx.beginPath(); ctx.arc(f.x-6, y-7.5, 2, 0, 7); ctx.arc(f.x+6, y-7.5, 2, 0, 7); ctx.fill();
+      ctx.fillStyle = '#2d1608'; ctx.beginPath(); ctx.arc(f.x-4, y-9, 1.6, 0, 7); ctx.arc(f.x+4, y-9, 1.6, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#e84393'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(f.x, y-5, 2.2, 0.2, Math.PI - 0.2); ctx.stroke();
+      ctx.fillStyle = '#ff9ff3'; ctx.beginPath(); ctx.arc(f.x, y+10, 5.5, 0, 7); ctx.fill();
+      ctx.fillStyle = '#ff6b81'; ctx.beginPath(); ctx.arc(f.x-2, y+9, 2.2, 0, 7); ctx.arc(f.x+2, y+11, 2.2, 0, 7); ctx.fill();
     } else {
-      // BB 隨月齡成長外觀變化：0-3月包被、4-7月荷葉口水肩、8-11月學步背帶褲、12月1歲皇冠
+      // BB 隨月齡成長外觀變化（先畫衫，再畫膚色臉，最後畫頭頂短髮同五官）
       ctx.fillStyle = ageMonth <= 3 ? '#fff5f7' : (ageMonth <= 7 ? '#ffc2d1' : '#74b9ff');
-      ctx.beginPath(); ctx.roundRect(f.x-9, y+1, 18, 14, 6); ctx.fill();
-      if (ageMonth >= 4 && ageMonth <= 7) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(f.x-3.5, y+3, 4, 0, 3.14); ctx.arc(f.x+3.5, y+3, 4, 0, 3.14); ctx.fill(); }
-      ctx.fillStyle = '#ffe0bd'; ctx.beginPath(); ctx.arc(f.x, y-9, 11, 0, 7); ctx.fill();
-      ctx.fillStyle = '#3d2314'; ctx.beginPath(); ctx.arc(f.x, y-12, 11.5, 3, 6.4); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(f.x-9.5, y+1, 19, 14, 6); ctx.fill();
+      ctx.strokeStyle = '#3d2314'; ctx.lineWidth = 1; ctx.stroke();
+      if (ageMonth >= 4 && ageMonth <= 7) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(f.x-3.8, y+3, 4.2, 0, Math.PI); ctx.arc(f.x+3.8, y+3, 4.2, 0, Math.PI); ctx.fill(); ctx.stroke(); }
+      ctx.fillStyle = '#ffe0bd'; ctx.beginPath(); ctx.arc(f.x, y-9, 11.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#3d2314'; ctx.beginPath(); ctx.arc(f.x, y-11.5, 11.5, Math.PI * 0.95, Math.PI * 2.05); ctx.fill();
+      ctx.fillStyle = '#ff85a2'; ctx.beginPath(); ctx.arc(f.x-6.2, y-7, 2.2, 0, 7); ctx.arc(f.x+6.2, y-7, 2.2, 0, 7); ctx.fill();
+      ctx.fillStyle = '#2d1608'; ctx.beginPath(); ctx.arc(f.x-4, y-9, 1.8, 0, 7); ctx.arc(f.x+4, y-9, 1.8, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.fillRect(f.x-4.5, y-9.6, 0.8, 0.8); ctx.fillRect(f.x+3.5, y-9.6, 0.8, 0.8);
       if (ageMonth === 12) { ctx.fillStyle = '#ffd32a'; ctx.beginPath(); ctx.moveTo(f.x-6, y-20); ctx.lineTo(f.x-3, y-26); ctx.lineTo(f.x, y-22); ctx.lineTo(f.x+3, y-26); ctx.lineTo(f.x+6, y-20); ctx.fill(); }
     }
     if (f.bubble) { ctx.font = 'bold 10px sans-serif'; ctx.fillStyle = '#2d1608'; ctx.textAlign = 'center'; ctx.fillText(f.bubble, f.x, y - 26); }

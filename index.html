@@ -348,12 +348,14 @@ function renderUI() {
 }
 
 function drawChainOverlay() {
+  let oldC = document.getElementById('chain-cvs');
+  if (oldC) oldC.remove();
   const qGrid = document.getElementById('q-grid');
-  let oldSvg = document.getElementById('chain-svg');
-  if (oldSvg) oldSvg.remove();
-  const svg = document.createElementNS('http://w3.org', 'svg');
-  svg.id = 'chain-svg';
-  svg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;';
+  const cEl = document.createElement('canvas');
+  cEl.id = 'chain-cvs';
+  cEl.width = qGrid.offsetWidth; cEl.height = qGrid.offsetHeight;
+  cEl.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;background:transparent;border:none;box-shadow:none;';
+  const cCtx = cEl.getContext('2d');
   const baseRect = qGrid.getBoundingClientRect();
   let drawn = new Set();
   for (let c = 0; c < NUM_COLS; c++) {
@@ -363,19 +365,16 @@ function drawChainOverlay() {
         let el1 = document.getElementById(`crate-${cr.id}`), el2 = document.getElementById(`crate-${cr.linkId}`);
         if (el1 && el2) {
           let r1 = el1.getBoundingClientRect(), r2 = el2.getBoundingClientRect();
-          let line = document.createElementNS('http://w3.org', 'line');
-          line.setAttribute('x1', r1.left - baseRect.left + r1.width/2);
-          line.setAttribute('y1', r1.top - baseRect.top + r1.height/2);
-          line.setAttribute('x2', r2.left - baseRect.left + r2.width/2);
-          line.setAttribute('y2', r2.top - baseRect.top + r2.height/2);
-          line.setAttribute('stroke', '#ff3838'); line.setAttribute('stroke-width', '4');
-          line.setAttribute('stroke-dasharray', '5,3');
-          svg.appendChild(line);
+          cCtx.strokeStyle = '#ff3838'; cCtx.lineWidth = 4; cCtx.setLineDash([5, 3]);
+          cCtx.beginPath();
+          cCtx.moveTo(r1.left - baseRect.left + r1.width/2, r1.top - baseRect.top + r1.height/2);
+          cCtx.lineTo(r2.left - baseRect.left + r2.width/2, r2.top - baseRect.top + r2.height/2);
+          cCtx.stroke();
         }
       }
     });
   }
-  qGrid.appendChild(svg);
+  qGrid.appendChild(cEl);
 }
 
 function tryLaunch(colIdx) {
@@ -551,30 +550,34 @@ function drawBlock(x, y, s, hex, isT) {
 }
 
 function loop() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height); updateFamily();
-  for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) {
-    let v = grid[r][c], x = offsetX + c * cellSize, y = offsetY + r * cellSize;
-    if (v >= 0) drawBlock(x, y, cellSize, palette[v].hex, false);
-    else if (v === -2) drawBlock(x, y, cellSize, palette[lockedColor[r][c]].hex, true);
+  try {
+    ctx.clearRect(0, 0, canvas.width, canvas.height); updateFamily();
+    for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) {
+      let v = grid[r][c], x = offsetX + c * cellSize, y = offsetY + r * cellSize;
+      if (v >= 0) drawBlock(x, y, cellSize, palette[v].hex, false);
+      else if (v === -2) drawBlock(x, y, cellSize, palette[lockedColor[r][c]].hex, true);
+    }
+    let recheck = false, fever = combo >= 3 ? 1.5 : 1;
+    for (let i = ants.length - 1; i >= 0; i--) {
+      let a = ants[i]; if (a.delay > 0) { a.delay -= spdMult * fever; continue; }
+      let pt = a.st === 'to' ? a.path[a.stepIdx] : (a.stepIdx >= 0 ? a.path[a.stepIdx] : { x: canvas.width/2, y: canvas.height+20 });
+      let dx = pt.x - a.x, dy = pt.y - a.y, d = Math.hypot(dx, dy), spd = 2.6 * spdMult * fever;
+      if (d < spd + 1) {
+        if (a.st === 'to') {
+          if (a.stepIdx < a.path.length - 1) a.stepIdx++;
+          else { grid[a.tr][a.tc] = -1; a.st = 'back'; a.stepIdx = a.path.length - 2; recheck = true; }
+        } else {
+          if (a.stepIdx >= 0) a.stepIdx--;
+          else { if (slots[a.slotIdx]) slots[a.slotIdx].active--; ants.splice(i, 1); recheck = true; continue; }
+        }
+      } else { a.x += (dx/d)*spd; a.y += (dy/d)*spd; }
+      ctx.fillStyle = a.girl ? '#ff6b9d' : '#38a3ff'; ctx.beginPath(); ctx.arc(a.x, a.y, 4.5, 0, 7); ctx.fill();
+      if (a.st === 'back') drawBlock(a.x - cellSize/2, a.y - 8 - cellSize, cellSize, palette[a.ci].hex, false);
+    }
+    drawActors(); if (recheck) processSlots(); requestAnimationFrame(loop);
+  } catch (err) {
+    ctx.fillStyle = 'red'; ctx.font = '14px sans-serif'; ctx.fillText(err.message, 20, 170);
   }
-  let recheck = false, fever = combo >= 3 ? 1.5 : 1;
-  for (let i = ants.length - 1; i >= 0; i--) {
-    let a = ants[i]; if (a.delay > 0) { a.delay -= spdMult * fever; continue; }
-    let pt = a.st === 'to' ? a.path[a.stepIdx] : (a.stepIdx >= 0 ? a.path[a.stepIdx] : { x: canvas.width/2, y: canvas.height+20 });
-    let dx = pt.x - a.x, dy = pt.y - a.y, d = Math.hypot(dx, dy), spd = 2.6 * spdMult * fever;
-    if (d < spd + 1) {
-      if (a.st === 'to') {
-        if (a.stepIdx < a.path.length - 1) a.stepIdx++;
-        else { grid[a.tr][a.tc] = -1; a.st = 'back'; a.stepIdx = a.path.length - 2; recheck = true; }
-      } else {
-        if (a.stepIdx >= 0) a.stepIdx--;
-        else { if (slots[a.slotIdx]) slots[a.slotIdx].active--; ants.splice(i, 1); recheck = true; continue; }
-      }
-    } else { a.x += (dx/d)*spd; a.y += (dy/d)*spd; }
-    ctx.fillStyle = a.girl ? '#ff6b9d' : '#38a3ff'; ctx.beginPath(); ctx.arc(a.x, a.y, 4.5, 0, 7); ctx.fill();
-    if (a.st === 'back') drawBlock(a.x - cellSize/2, a.y - 8 - cellSize, cellSize, palette[a.ci].hex, false);
-  }
-  drawActors(); if (recheck) processSlots(); requestAnimationFrame(loop);
 }
 loadLevel(1); loop();
 </script>

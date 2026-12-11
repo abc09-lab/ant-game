@@ -4,157 +4,195 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>BB高清積木 6.0</title>
+<title>BB液態玻璃積木 7.0</title>
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
   body {
-    margin: 0; padding: 0; background: #ffeaa7; font-family: -apple-system, sans-serif;
+    margin: 0; padding: 0; font-family: -apple-system, sans-serif; color: #2d1b12;
+    background: radial-gradient(circle at 20% 15%, #ffecd2 0%, #fcb69f 45%, #ff9a9e 100%);
     display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-    height: 100dvh; overflow: hidden; color: #3d2314;
+    height: 100dvh; overflow: hidden;
+  }
+  .glass-panel {
+    background: rgba(255, 255, 255, 0.36);
+    backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 1.5px solid rgba(255, 255, 255, 0.72);
+    box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.85), 0 8px 20px rgba(80, 30, 20, 0.14);
   }
   header {
-    width: 100%; padding: 7px 12px; background: #fdcb6e; display: flex;
-    justify-content: space-between; align-items: center; border-bottom: 2px solid #d49b35;
+    width: 100%; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center;
+    background: rgba(255, 255, 255, 0.42); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1.5px solid rgba(255, 255, 255, 0.75);
   }
-  h1 { margin: 0; font-size: 15px; font-weight: 900; color: #3d2314; }
   .btn-group { display: flex; gap: 6px; align-items: center; }
   .btn {
-    background: #ff6b6b; color: white; border: 2px solid #3d2314; padding: 5px 10px;
-    border-radius: 14px; font-size: 12px; font-weight: 900; cursor: pointer;
-    box-shadow: 0 3px 0 #3d2314;
+    background: rgba(255, 255, 255, 0.55); color: #2d1b12;
+    border: 1.5px solid rgba(255, 255, 255, 0.85); padding: 6px 11px;
+    border-radius: 16px; font-size: 12px; font-weight: 800; cursor: pointer;
+    box-shadow: inset 0 1px 0 #fff, 0 3px 8px rgba(0,0,0,0.12);
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
-  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #3d2314; }
-  #game-area {
-    flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; padding: 4px;
-  }
+  .btn:active { transform: scale(1.12); }
+  #game-area { flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; padding: 4px; }
   canvas {
-    background: #fffdf9; border-radius: 14px; border: 3px solid #3d2314;
-    box-shadow: 0 5px 0 rgba(61,35,20,0.25);
+    background: rgba(255, 255, 255, 0.68); border-radius: 20px;
+    border: 2px solid rgba(255, 255, 255, 0.88);
+    box-shadow: inset 0 2px 4px rgba(255,255,255,0.9), 0 10px 24px rgba(80,30,20,0.16);
   }
-  #bottom-deck {
-    width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 12px; padding: 0 10px 12px;
-  }
-  #launch-box {
-    background: #f6c978; padding: 6px 8px; border-radius: 14px; border: 2.5px solid #3d2314;
-    box-shadow: 0 4px 0 rgba(61,35,20,0.2);
-  }
-  .box-title { font-size: 11px; font-weight: 900; color: #3d2314; text-align: center; margin-bottom: 4px; }
+  #bottom-deck { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 10px; padding: 0 10px 12px; }
+  #launch-box { padding: 7px 9px; border-radius: 18px; }
+  .box-title { font-size: 11px; font-weight: 800; color: #4a2c1d; text-align: center; margin-bottom: 5px; letter-spacing: 0.3px; }
   #launch-pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
   .launch-slot {
-    height: 42px; background: #fff8e7; border-radius: 9px;
-    border: 2px dashed #8c5828; display: flex; align-items: center; justify-content: center;
+    height: 42px; background: rgba(255, 255, 255, 0.32); border-radius: 12px;
+    border: 1.5px dashed rgba(255, 255, 255, 0.8); display: flex; align-items: center; justify-content: center;
   }
-  #waiting-box {
-    background: #e8b059; padding: 8px; border-radius: 16px; border: 2.5px solid #3d2314;
-    box-shadow: 0 4px 0 #3d2314;
-  }
-  #queues-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; height: 116px; }
+  #waiting-box { padding: 8px; border-radius: 20px; }
+  #queues-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; height: 114px; }
   .queue-col {
     display: flex; flex-direction: column; gap: 5px; align-items: center;
-    background: rgba(61,35,20,0.12); padding: 5px; border-radius: 10px;
+    background: rgba(255, 255, 255, 0.22); padding: 5px; border-radius: 13px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
   }
   .crate {
-    width: 100%; height: 42px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+    width: 100%; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
     font-size: 18px; font-weight: 900; color: #ffffff;
-    -webkit-text-stroke: 1px #2d1608; text-shadow: 0 2px 0 #2d1608;
-    border: 2.5px solid #2d1608;
-    box-shadow: inset 0 3px 0 rgba(255,255,255,0.6), inset 0 -3px 0 rgba(0,0,0,0.25), 0 3px 0 #2d1608;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.65); will-change: transform;
+    border: 1.8px solid rgba(255, 255, 255, 0.88);
+    box-shadow: inset 0 5px 8px rgba(255,255,255,0.55), inset 0 -4px 6px rgba(0,0,0,0.22), 0 4px 10px rgba(0,0,0,0.18);
+    transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
   .crate.active { cursor: pointer; }
-  .crate.active:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255,255,255,0.5), 0 1px 0 #2d1608; }
-  .crate.locked { width: 88%; height: 25px; font-size: 12px; opacity: 0.45; filter: brightness(0.75); pointer-events: none; }
+  .crate.active:active { transform: scale(1.14); }
+  .crate.locked { width: 86%; height: 24px; font-size: 12px; opacity: 0.45; pointer-events: none; }
   .crate.in-launch { width: 100%; height: 100%; font-size: 16px; }
-  @keyframes jumpUp {
-    0% { transform: translateY(65px) scale(0.6); opacity: 0.3; }
-    65% { transform: translateY(-6px) scale(1.1); opacity: 1; }
-    100% { transform: translateY(0) scale(1); opacity: 1; }
+  @keyframes dropletJump {
+    0% { transform: translate3d(0, 62px, 0) scale(0.55, 1.25); opacity: 0.4; }
+    60% { transform: translate3d(0, -6px, 0) scale(1.12, 0.92); opacity: 1; }
+    100% { transform: translate3d(0, 0, 0) scale(1, 1); opacity: 1; }
   }
-  .fly-anim { animation: jumpUp 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+  .fly-anim { animation: dropletJump 0.34s cubic-bezier(0.34, 1.56, 0.64, 1); }
   #file-input { display: none; }
-  #overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: none;
-    flex-direction: column; align-items: center; justify-content: center; color: white; z-index: 20;
+  .modal {
+    position: fixed; inset: 0; background: rgba(30, 15, 10, 0.65);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    display: none; flex-direction: column; align-items: center; justify-content: center; color: white; z-index: 30; padding: 16px;
   }
+  #level-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-height: 58dvh;
+    overflow-y: auto; width: 100%; max-width: 340px; padding: 12px; border-radius: 18px; margin: 12px 0;
+  }
+  .lvl-item {
+    background: rgba(255,255,255,0.65); color: #2d1b12; border: 1.5px solid #fff; border-radius: 11px;
+    padding: 8px 0; font-weight: 900; font-size: 14px; cursor: pointer; text-align: center;
+  }
+  .lvl-item.current { background: #ff4757; color: white; }
 </style>
 </head>
 <body>
 <header>
-  <h1>🧸 BB高清積木 6.0</h1>
+  <button class="btn" id="lvl-btn" onclick="openLevelModal()">🏆 第 1 關</button>
   <div class="btn-group">
-    <button class="btn" id="speed-btn" style="background:#1dd1a1;color:#2d1608;" onclick="toggleSpeed()">1x</button>
-    <button class="btn" style="background:#8395a7;" onclick="restartCurrent()">重玩</button>
+    <button class="btn" id="speed-btn" style="background:rgba(46,213,115,0.45);" onclick="toggleSpeed()">1x</button>
+    <button class="btn" onclick="restartCurrent()">重玩</button>
     <label class="btn" for="file-input">📷 相片</label>
   </div>
   <input type="file" id="file-input" accept="image/*">
 </header>
 <div id="game-area"><canvas id="gameCanvas" width="336" height="336"></canvas></div>
 <div id="bottom-deck">
-  <div id="launch-box">
-    <div class="box-title">🚀 出發區（最多 5 隊，全部搬完折返先空出一格）</div>
+  <div id="launch-box" class="glass-panel">
+    <div class="box-title">🚀 液態出發區（最多 5 隊，搬完折返先空出一格）</div>
     <div id="launch-pad">
       <div class="launch-slot" id="slot-0"></div><div class="launch-slot" id="slot-1"></div>
       <div class="launch-slot" id="slot-2"></div><div class="launch-slot" id="slot-3"></div>
       <div class="launch-slot" id="slot-4"></div>
     </div>
   </div>
-  <div id="waiting-box">
-    <div class="box-title">⏳ 預備區（點擊最頂層方塊跳入出發區）</div>
+  <div id="waiting-box" class="glass-panel">
+    <div class="box-title">💧 預備區（點擊果凍方塊彈入出發區）</div>
     <div id="queues-grid">
       <div class="queue-col" id="col-0"></div><div class="queue-col" id="col-1"></div>
       <div class="queue-col" id="col-2"></div><div class="queue-col" id="col-3"></div>
     </div>
   </div>
 </div>
-<div id="overlay">
-  <h2 id="ov-title">🎉 完成！</h2><p id="ov-desc"></p>
-  <button class="btn" onclick="restartCurrent()">再挑戰</button>
+<div class="modal" id="overlay">
+  <h2 id="ov-title">🎉 過關啦！</h2><p id="ov-desc"></p>
+  <div class="btn-group">
+    <button class="btn" onclick="restartCurrent()">重玩本關</button>
+    <button class="btn" id="next-btn" style="background:#2ed573;" onclick="nextLevel()">下一關 ➡️</button>
+  </div>
+</div>
+<div class="modal" id="level-modal">
+  <h2 style="margin:0;">🏆 選擇關卡 (1 - 50)</h2>
+  <div id="level-grid" class="glass-panel"></div>
+  <button class="btn" onclick="document.getElementById('level-modal').style.display='none'">關閉</button>
 </div>
 <script>
 const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
 const fileInput = document.getElementById('file-input'), overlay = document.getElementById('overlay');
-const GRID_SIZE = 18, LAUNCH_MAX = 5, NUM_COLS = 4;
-let palette = [], initialGrid = [], initialQueues = [], grid = [], lockedColor = [], queues = [[],[],[],[]], launchSlots = [null,null,null,null,null], ants = [], isGameOver = false;
+const GRID_SIZE = 16, LAUNCH_MAX = 5, NUM_COLS = 4;
+let currentLvl = 1, palette = [], initialGrid = [], initialQueues = [], grid = [], lockedColor = [], queues = [[],[],[],[]], launchSlots = [null,null,null,null,null], ants = [], isGameOver = false;
 let speedMult = 1, hdCanvas = document.createElement('canvas');
 const cellSize = Math.floor((canvas.width - 28) / GRID_SIZE);
 const offsetX = Math.floor((canvas.width - GRID_SIZE * cellSize) / 2);
 const offsetY = Math.floor((canvas.height - GRID_SIZE * cellSize) / 2);
 hdCanvas.width = GRID_SIZE * cellSize; hdCanvas.height = GRID_SIZE * cellSize;
 
+const BASE_COLORS = new Array(
+  { hex: '#ff3838', glow: 'rgba(255,56,56,0.5)' },
+  { hex: '#1e90ff', glow: 'rgba(30,144,255,0.5)' },
+  { hex: '#2ed573', glow: 'rgba(46,213,115,0.5)' },
+  { hex: '#ffa502', glow: 'rgba(255,165,2,0.5)' },
+  { hex: '#9c88ff', glow: 'rgba(156,136,255,0.5)' },
+  { hex: '#ff6b81', glow: 'rgba(255,107,129,0.5)' }
+);
+
 function toggleSpeed() {
   speedMult = speedMult >= 4 ? 1 : speedMult + 1;
   document.getElementById('speed-btn').innerText = speedMult + 'x';
 }
 
-function extractPalette(pixels, k = 8) {
-  if (!pixels.length) return [{ rgb: new Array(255, 118, 117), hex: '#ff7675' }];
-  let buckets = new Map();
-  for (let p of pixels) {
-    let key = `${Math.floor(p[0]/32)},${Math.floor(p[1]/32)},${Math.floor(p[2]/32)}`;
-    if (!buckets.has(key)) buckets.set(key, { sum: new Array(0,0,0), count: 0 });
-    let b = buckets.get(key);
-    b.sum[0] += p[0]; b.sum[1] += p[1]; b.sum[2] += p[2]; b.count++;
-  }
-  let sorted = Array.from(buckets.values()).sort((a, b) => b.count - a.count);
-  let chosen = [];
-  for (let item of sorted) {
-    let avgRgb = item.sum.map(v => Math.round(v / item.count));
-    if (!chosen.some(c => Math.hypot(c[0]-avgRgb[0], c[1]-avgRgb[1], c[2]-avgRgb[2]) < 45)) chosen.push(avgRgb);
-    if (chosen.length >= k) break;
-  }
-  while (chosen.length < Math.min(k, sorted.length)) {
-    let item = sorted[chosen.length];
-    chosen.push(item.sum.map(v => Math.round(v / item.count)));
-  }
-  return chosen.map(rgb => ({ rgb, hex: `rgb(${rgb[0]},${rgb[1]},${rgb[2]})` }));
-}
+function drawThemeArt(lvl) {
+  const h = hdCanvas.getContext('2d'), W = hdCanvas.width, theme = (lvl - 1) % 5;
+  let bg = h.createLinearGradient(0, 0, W, W);
+  if (theme === 0) { bg.addColorStop(0, '#a8edea'); bg.addColorStop(1, '#fed6e3'); }
+  else if (theme === 1) { bg.addColorStop(0, '#ff9a9e'); bg.addColorStop(1, '#fecfef'); }
+  else if (theme === 2) { bg.addColorStop(0, '#a18cd1'); bg.addColorStop(1, '#fbc2eb'); }
+  else if (theme === 3) { bg.addColorStop(0, '#f6d365'); bg.addColorStop(1, '#fda085'); }
+  else { bg.addColorStop(0, '#30cfd0'); bg.addColorStop(1, '#330867'); }
+  h.fillStyle = bg; h.fillRect(0, 0, W, W);
 
-function closestColorIndex(r, g, b) {
-  let minDist = Infinity, best = 0;
-  palette.forEach((c, i) => {
-    let d = (r - c.rgb[0])**2 + (g - c.rgb[1])**2 + (b - c.rgb[2])**2;
-    if (d < minDist) { minDist = d; best = i; }
-  });
-  return best;
+  if (theme === 0) { // 可愛小熊貓
+    h.fillStyle = '#2f3542'; h.beginPath(); h.arc(W*0.26, W*0.25, W*0.13, 0, 7); h.arc(W*0.74, W*0.25, W*0.13, 0, 7); h.fill();
+    h.fillStyle = '#fff'; h.beginPath(); h.arc(W*0.5, W*0.54, W*0.34, 0, 7); h.fill();
+    h.fillStyle = '#2f3542'; h.beginPath(); h.ellipse(W*0.36, W*0.5, W*0.09, W*0.07, -0.3, 0, 7); h.ellipse(W*0.64, W*0.5, W*0.09, W*0.07, 0.3, 0, 7); h.fill();
+    h.fillStyle = '#fff'; h.beginPath(); h.arc(W*0.37, W*0.49, W*0.03, 0, 7); h.arc(W*0.63, W*0.49, W*0.03, 0, 7); h.fill();
+    h.fillStyle = '#ff6b81'; h.beginPath(); h.arc(W*0.28, W*0.62, W*0.05, 0, 7); h.arc(W*0.72, W*0.62, W*0.05, 0, 7); h.fill();
+  } else if (theme === 1) { // 士多啤梨蛋糕
+    h.fillStyle = '#ffeaa7'; h.fillRect(W*0.2, W*0.48, W*0.6, W*0.34);
+    h.fillStyle = '#ff7675'; h.fillRect(W*0.2, W*0.62, W*0.6, W*0.08);
+    h.fillStyle = '#fff'; h.beginPath(); h.roundRect(W*0.17, W*0.42, W*0.66, W*0.14, 14); h.fill();
+    h.fillStyle = '#ff3838'; h.beginPath(); h.arc(W*0.5, W*0.31, W*0.13, 0, 7); h.fill();
+    h.fillStyle = '#2ed573'; h.fillRect(W*0.47, W*0.15, W*0.06, W*0.08);
+  } else if (theme === 2) { // 彩虹獨角獸
+    h.fillStyle = '#fff'; h.beginPath(); h.arc(W*0.5, W*0.56, W*0.3, 0, 7); h.fill();
+    h.fillStyle = '#ffd32a'; h.beginPath(); h.moveTo(W*0.44, W*0.28); h.lineTo(W*0.5, W*0.1); h.lineTo(W*0.56, W*0.28); h.fill();
+    h.fillStyle = '#ff6b81'; h.beginPath(); h.arc(W*0.34, W*0.34, W*0.08, 0, 7); h.fill();
+    h.fillStyle = '#70a1ff'; h.beginPath(); h.arc(W*0.66, W*0.34, W*0.08, 0, 7); h.fill();
+    h.fillStyle = '#2f3542'; h.beginPath(); h.arc(W*0.4, W*0.54, W*0.035, 0, 7); h.arc(W*0.6, W*0.54, W*0.035, 0, 7); h.fill();
+  } else if (theme === 3) { // 黃金皇冠
+    h.fillStyle = '#ffd32a'; h.beginPath(); h.moveTo(W*0.18, W*0.72); h.lineTo(W*0.18, W*0.34); h.lineTo(W*0.36, W*0.52); h.lineTo(W*0.5, W*0.26); h.lineTo(W*0.64, W*0.52); h.lineTo(W*0.82, W*0.34); h.lineTo(W*0.82, W*0.72); h.fill();
+    h.fillStyle = '#ff3838'; h.beginPath(); h.arc(W*0.5, W*0.58, W*0.06, 0, 7); h.fill();
+    h.fillStyle = '#1e90ff'; h.beginPath(); h.arc(W*0.3, W*0.6, W*0.045, 0, 7); h.arc(W*0.7, W*0.6, W*0.045, 0, 7); h.fill();
+  } else { // 宇宙火箭
+    h.fillStyle = '#fff'; h.beginPath(); h.ellipse(W*0.5, W*0.48, W*0.18, W*0.32, 0, 0, 7); h.fill();
+    h.fillStyle = '#ff3838'; h.beginPath(); h.moveTo(W*0.35, W*0.26); h.lineTo(W*0.5, W*0.1); h.lineTo(W*0.65, W*0.26); h.fill();
+    h.beginPath(); h.moveTo(W*0.32, W*0.62); h.lineTo(W*0.18, W*0.78); h.lineTo(W*0.36, W*0.74); h.fill();
+    h.beginPath(); h.moveTo(W*0.68, W*0.62); h.lineTo(W*0.82, W*0.78); h.lineTo(W*0.64, W*0.74); h.fill();
+    h.fillStyle = '#1e90ff'; h.beginPath(); h.arc(W*0.5, W*0.44, W*0.08, 0, 7); h.fill();
+  }
 }
 
 function isExposed(r, c, g = grid) {
@@ -195,83 +233,72 @@ function findPerimeterPath(tr, tc) {
   path.push({ x: offsetX + (tc + 0.5) * cellSize, y: offsetY + (tr + 0.5) * cellSize });
   return path;
 }
-function initDefaultLevel() {
-  const hCtx = hdCanvas.getContext('2d');
-  let grad = hCtx.createLinearGradient(0, 0, hdCanvas.width, hdCanvas.height);
-  grad.addColorStop(0, '#ff9ff3'); grad.addColorStop(0.5, '#feca57'); grad.addColorStop(1, '#48dbfb');
-  hCtx.fillStyle = grad; hCtx.fillRect(0, 0, hdCanvas.width, hdCanvas.height);
-  hCtx.fillStyle = '#ff6b6b'; hCtx.beginPath(); hCtx.arc(hdCanvas.width/2, hdCanvas.height/2, hdCanvas.width*0.32, 0, Math.PI*2); hCtx.fill();
-  processHdCanvas();
+function loadLevel(lvl) {
+  currentLvl = lvl; document.getElementById('lvl-btn').innerText = `🏆 第 ${lvl} 關`;
+  document.getElementById('level-modal').style.display = 'none';
+  drawThemeArt(lvl); buildPuzzleFromHd(lvl);
 }
-
+function nextLevel() { loadLevel(currentLvl < 50 ? currentLvl + 1 : 1); }
+function openLevelModal() {
+  const g = document.getElementById('level-grid'); g.innerHTML = '';
+  for (let i = 1; i <= 50; i++) {
+    let d = document.createElement('div'); d.className = `lvl-item ${i === currentLvl ? 'current' : ''}`;
+    d.innerText = i; d.onclick = () => loadLevel(i); g.appendChild(d);
+  }
+  document.getElementById('level-modal').style.display = 'flex';
+}
 fileInput.addEventListener('change', (e) => {
   const file = e.target.files[0]; if (!file) return;
   const img = new Image();
   img.onload = () => {
-    const hCtx = hdCanvas.getContext('2d'), minS = Math.min(img.width, img.height);
-    hCtx.clearRect(0, 0, hdCanvas.width, hdCanvas.height);
-    hCtx.drawImage(img, (img.width - minS)/2, (img.height - minS)/2, minS, minS, 0, 0, hdCanvas.width, hdCanvas.height);
-    processHdCanvas();
+    const h = hdCanvas.getContext('2d'), minS = Math.min(img.width, img.height);
+    h.clearRect(0, 0, hdCanvas.width, hdCanvas.height);
+    h.drawImage(img, (img.width - minS)/2, (img.height - minS)/2, minS, minS, 0, 0, hdCanvas.width, hdCanvas.height);
+    document.getElementById('lvl-btn').innerText = '📷 自訂相片'; buildPuzzleFromHd(Math.max(currentLvl, 5));
   };
   img.src = URL.createObjectURL(file);
 });
-
-function processHdCanvas() {
-  const hCtx = hdCanvas.getContext('2d');
-  let blockColors = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
-  let allSamples = [];
-  for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) {
-    let data = hCtx.getImageData(c * cellSize, r * cellSize, cellSize, cellSize).data;
-    let sr = 0, sg = 0, sb = 0, cnt = 0;
-    for (let i = 0; i < data.length; i += 4) { sr += data[i]; sg += data[i+1]; sb += data[i+2]; cnt++; }
-    let avg = new Array(Math.round(sr/cnt), Math.round(sg/cnt), Math.round(sb/cnt));
-    blockColors[r][c] = avg; allSamples.push(avg);
-  }
-  palette = extractPalette(allSamples, 8);
+function buildPuzzleFromHd(lvl) {
+  let numColors = lvl <= 3 ? 4 : (lvl <= 12 ? 5 : 6);
+  palette = BASE_COLORS.slice(0, numColors);
   let g = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(-1));
   for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) {
-    let rgb = blockColors[r][c]; g[r][c] = closestColorIndex(rgb[0], rgb[1], rgb[2]);
+    let layer = Math.min(r, c, GRID_SIZE - 1 - r, GRID_SIZE - 1 - c);
+    let blockGroup = Math.floor(r / 2) * 7 + Math.floor(c / 2) * 3 + layer;
+    g[r][c] = (blockGroup + lvl) % numColors;
   }
-  setupLevelFromGrid(g);
-}
-
-function setupLevelFromGrid(sourceGrid) {
-  initialGrid = sourceGrid.map(r => [...r]);
-  let sim = sourceGrid.map(r => [...r]), ordered = [], safety = 0;
+  initialGrid = g.map(r => [...r]);
+  let sim = g.map(r => [...r]), ordered = [], safety = 0;
+  let chunkBase = lvl <= 3 ? 6 : (lvl <= 15 ? 9 : 12);
   while (safety++ < 600) {
-    let exp = Array.from({ length: palette.length }, () => []), hasAny = false;
+    let exp = Array.from({ length: numColors }, () => []), hasAny = false;
     for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++)
       if (sim[r][c] >= 0) { hasAny = true; if (isExposed(r, c, sim)) exp[sim[r][c]].push({ r, c }); }
     if (!hasAny) break;
-    let best = 0, max = 0;
-    exp.forEach((l, i) => { if (l.length > max) { max = l.length; best = i; } });
-    let take = Math.min(max, Math.floor(Math.random() * 7) + 6);
-    exp[best].slice(0, take).forEach(p => sim[p.r][p.c] = -1);
-    ordered.push({ colorIdx: best, count: take });
+    let candidates = exp.map((l, i) => ({ i, l })).filter(x => x.l.length > 0);
+    candidates.sort((a, b) => (lvl > 2 ? a.l.length - b.l.length : b.l.length - a.l.length));
+    let pick = candidates[Math.floor(Math.random() * Math.min(2, candidates.length))];
+    let take = Math.min(pick.l.length, chunkBase + Math.floor(Math.random() * 5));
+    pick.l.slice(0, take).forEach(p => sim[p.r][p.c] = -1);
+    ordered.push({ colorIdx: pick.i, count: take });
   }
   initialQueues = [[], [], [], []];
-  ordered.forEach((cr, i) => initialQueues[(i + Math.floor(Math.random() * 2)) % NUM_COLS].push(cr));
+  let spread = lvl <= 2 ? 1 : (lvl <= 10 ? 2 : 3);
+  ordered.forEach((cr, i) => initialQueues[(i + Math.floor(Math.random() * spread)) % NUM_COLS].push(cr));
   restartCurrent();
 }
-
 function restartCurrent() {
-  overlay.style.display = 'none'; isGameOver = false; ants = [];
-  launchSlots = [null, null, null, null, null];
-  grid = initialGrid.map(r => [...r]);
-  lockedColor = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(-1));
+  overlay.style.display = 'none'; isGameOver = false; ants = []; launchSlots = [null, null, null, null, null];
+  grid = initialGrid.map(r => [...r]); lockedColor = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(-1));
   queues = initialQueues.map(col => col.map(item => ({ ...item }))); renderUI(-1);
 }
-
-function renderUI(justAddedSlot = -1) {
+function renderUI(justAdded = -1) {
   for (let i = 0; i < LAUNCH_MAX; i++) {
     const slot = document.getElementById(`slot-${i}`); slot.innerHTML = '';
     let item = launchSlots[i];
     if (item) {
-      const d = document.createElement('div');
-      d.className = `crate in-launch ${i === justAddedSlot ? 'fly-anim' : ''}`;
-      d.style.backgroundColor = palette[item.colorIdx].hex;
-      d.innerText = item.count > 0 ? item.count : '🏃';
-      slot.appendChild(d);
+      const d = document.createElement('div'); d.className = `crate in-launch ${i === justAdded ? 'fly-anim' : ''}`;
+      d.style.backgroundColor = palette[item.colorIdx].hex; d.innerText = item.count > 0 ? item.count : '🏃'; slot.appendChild(d);
     }
   }
   for (let c = 0; c < NUM_COLS; c++) {
@@ -279,25 +306,19 @@ function renderUI(justAddedSlot = -1) {
     queues[c].slice(0, 3).forEach((cr, idx) => {
       const d = document.createElement('div'); d.className = `crate ${idx === 0 ? 'active' : 'locked'}`;
       d.style.backgroundColor = palette[cr.colorIdx].hex; d.innerText = cr.count;
-      if (idx === 0) d.onclick = () => launchCrate(c);
-      colDiv.appendChild(d);
+      if (idx === 0) d.onclick = () => launchCrate(c); colDiv.appendChild(d);
     });
   }
 }
-
 function launchCrate(colIdx) {
   if (isGameOver || queues[colIdx].length === 0) return;
-  let freeIdx = launchSlots.findIndex(s => s === null);
-  if (freeIdx === -1) return;
-  let cr = queues[colIdx].shift();
-  launchSlots[freeIdx] = { colorIdx: cr.colorIdx, count: cr.count, activeAnts: 0 };
+  let freeIdx = launchSlots.findIndex(s => s === null); if (freeIdx === -1) return;
+  let cr = queues[colIdx].shift(); launchSlots[freeIdx] = { colorIdx: cr.colorIdx, count: cr.count, activeAnts: 0 };
   renderUI(freeIdx); processLaunchSlots();
 }
-
 function processLaunchSlots() {
   for (let sIdx = 0; sIdx < LAUNCH_MAX; sIdx++) {
-    let slot = launchSlots[sIdx];
-    if (!slot) continue;
+    let slot = launchSlots[sIdx]; if (!slot) continue;
     if (slot.count > 0) {
       let targets = [];
       for (let r = GRID_SIZE - 1; r >= 0; r--) for (let c = 0; c < GRID_SIZE; c++) if (grid[r][c] === slot.colorIdx && isExposed(r, c)) targets.push({ r, c });
@@ -305,8 +326,7 @@ function processLaunchSlots() {
       let take = targets.slice(0, slot.count);
       take.forEach((t, i) => {
         grid[t.r][t.c] = -2; lockedColor[t.r][t.c] = slot.colorIdx; slot.activeAnts++;
-        let path = findPerimeterPath(t.r, t.c);
-        ants.push({ x: canvas.width/2, y: canvas.height+10, tr: t.r, tc: t.c, ci: slot.colorIdx, slotIdx: sIdx, st: 'to', path, stepIdx: 0, delay: i*9, girl: i%2===1 });
+        ants.push({ x: canvas.width/2, y: canvas.height+10, tr: t.r, tc: t.c, ci: slot.colorIdx, slotIdx: sIdx, st: 'to', path: findPerimeterPath(t.r, t.c), stepIdx: 0, delay: i*8, girl: i%2===1 });
       });
       slot.count -= take.length;
     }
@@ -314,61 +334,61 @@ function processLaunchSlots() {
   }
   renderUI(-1); checkState();
 }
-
 function checkState() {
   if (isGameOver) return;
   let rem = grid.flat().filter(v => v >= 0 || v === -2).length;
-  if (rem === 0 && ants.length === 0) { isGameOver = true; document.getElementById('ov-title').innerText = '🎉 BB高清積木大成功！'; document.getElementById('ov-desc').innerText = '所有積木已經整齊搬空！'; overlay.style.display = 'flex'; }
-  else if (launchSlots.every(s => s !== null) && ants.length === 0) {
-    let canMove = launchSlots.some(s => s.count > 0 && grid.some((row, r) => row.some((v, c) => v === s.colorIdx && isExposed(r, c))));
-    if (!canMove) { isGameOver = true; document.getElementById('ov-title').innerText = '💀 出發區已滿！'; document.getElementById('ov-desc').innerText = '5 格出發區全部卡住，試下調整出發次序！'; overlay.style.display = 'flex'; }
+  if (rem === 0 && ants.length === 0) {
+    isGameOver = true; document.getElementById('ov-title').innerText = `🎉 第 ${currentLvl} 關完美通關！`;
+    document.getElementById('ov-desc').innerText = '所有液態玻璃積木已經搬空！'; overlay.style.display = 'flex';
+  } else if (launchSlots.every(s => s !== null) && ants.length === 0) {
+    if (!launchSlots.some(s => s.count > 0 && grid.some((row, r) => row.some((v, c) => v === s.colorIdx && isExposed(r, c))))) {
+      isGameOver = true; document.getElementById('ov-title').innerText = '💀 出發區已滿！';
+      document.getElementById('ov-desc').innerText = '5 格出發區全部卡住，試下調整出發次序！'; overlay.style.display = 'flex';
+    }
   }
 }
-
-function drawHdBlock(r, c, dx, dy, size, isTarget) {
+function drawGlassTile(r, c, dx, dy, size, colorIdx, isTarget) {
   ctx.drawImage(hdCanvas, c * cellSize, r * cellSize, cellSize, cellSize, dx, dy, size, size);
-  ctx.fillStyle = 'rgba(255,255,255,0.38)'; ctx.fillRect(dx + 0.5, dy + 0.5, size - 1, 2);
-  ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(dx + 0.5, dy + size - 2.5, size - 1, 2);
-  ctx.strokeStyle = 'rgba(45,22,8,0.45)'; ctx.lineWidth = 0.8; ctx.strokeRect(dx + 0.4, dy + 0.4, size - 0.8, size - 0.8);
+  let hex = palette[colorIdx].hex;
+  ctx.strokeStyle = hex; ctx.lineWidth = 3.2; ctx.strokeRect(dx + 1.6, dy + 1.6, size - 3.2, size - 3.2);
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1; ctx.strokeRect(dx + 0.5, dy + 0.5, size - 1, size - 1);
   if (isTarget) {
-    let pulse = 0.5 + 0.5 * Math.sin(Date.now() * 0.015);
-    ctx.strokeStyle = `rgba(255,242,0,${0.65 + pulse*0.35})`; ctx.lineWidth = 2; ctx.strokeRect(dx + 1, dy + 1, size - 2, size - 2);
+    let pulse = 0.5 + 0.5 * Math.sin(Date.now() * 0.018);
+    ctx.fillStyle = `rgba(255,255,255,${0.25 + pulse*0.25})`; ctx.fillRect(dx + 2, dy + 2, size - 4, size - 4);
   }
 }
-
 function drawBaby(b) {
-  let step = Math.sin(Date.now() * 0.016 * speedMult + b.delay), y = b.y + Math.abs(step) * -2.2;
-  ctx.fillStyle = '#ffdfc4'; ctx.fillRect(b.x - 4, y + 6 + step*1.8, 3, 4); ctx.fillRect(b.x + 1, y + 6 - step*1.8, 3, 4);
-  ctx.fillStyle = palette[b.ci].hex; ctx.beginPath(); ctx.arc(b.x, y + 3, 6.2, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#2d1608'; ctx.lineWidth = 1; ctx.stroke();
-  ctx.fillStyle = '#ffdfc4'; ctx.beginPath(); ctx.arc(b.x, y - 4, 7.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#ff85a2'; ctx.beginPath(); ctx.arc(b.x - 4.2, y - 3, 1.6, 0, Math.PI*2); ctx.arc(b.x + 4.2, y - 3, 1.6, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = '#2d1608'; ctx.beginPath(); ctx.arc(b.x - 2.4, y - 4.5, 1.4, 0, Math.PI*2); ctx.arc(b.x + 2.4, y - 4.5, 1.4, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.fillRect(b.x - 2.8, y - 5.2, 0.9, 0.9); ctx.fillRect(b.x + 2, y - 5.2, 0.9, 0.9);
+  let step = Math.sin(Date.now() * 0.016 * speedMult + b.delay), y = b.y + Math.abs(step) * -2.4;
+  ctx.fillStyle = '#ffe0bd'; ctx.fillRect(b.x - 4, y + 6 + step*1.8, 3, 4); ctx.fillRect(b.x + 1, y + 6 - step*1.8, 3, 4);
+  ctx.fillStyle = b.girl ? '#ff6b9d' : '#38a3ff'; ctx.beginPath(); ctx.arc(b.x, y + 3, 6.5, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#3d2314'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = '#ffe0bd'; ctx.beginPath(); ctx.arc(b.x, y - 4.5, 7.6, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ff85a2'; ctx.beginPath(); ctx.arc(b.x - 4.5, y - 3.2, 1.8, 0, 7); ctx.arc(b.x + 4.5, y - 3.2, 1.8, 0, 7); ctx.fill();
+  ctx.fillStyle = '#2d1608'; ctx.beginPath(); ctx.arc(b.x - 2.5, y - 4.8, 1.5, 0, 7); ctx.arc(b.x + 2.5, y - 4.8, 1.5, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillRect(b.x - 3, y - 5.5, 1, 1); ctx.fillRect(b.x + 2, y - 5.5, 1, 1);
   if (b.girl) {
-    ctx.fillStyle = '#4a2e16'; ctx.beginPath(); ctx.arc(b.x - 6.5, y - 8, 2.5, 0, Math.PI*2); ctx.arc(b.x + 6.5, y - 8, 2.5, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#ff2a85'; ctx.fillRect(b.x - 4.5, y - 12, 9, 3.2);
+    ctx.fillStyle = '#5c3a21'; ctx.beginPath(); ctx.arc(b.x - 6.8, y - 8.5, 2.6, 0, 7); ctx.arc(b.x + 6.8, y - 8.5, 2.6, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ff2a85'; ctx.fillRect(b.x - 4.8, y - 12.5, 9.6, 3.4);
   } else {
-    ctx.fillStyle = '#ff9f43'; ctx.beginPath(); ctx.arc(b.x, y - 8, 6.5, Math.PI, 0); ctx.fill(); ctx.fillRect(b.x, y - 8.5, 8.5, 2);
+    ctx.fillStyle = '#0984e3'; ctx.beginPath(); ctx.arc(b.x, y - 8.5, 6.8, Math.PI, 0); ctx.fill(); ctx.fillRect(b.x, y - 9, 8.8, 2.2);
   }
   if (b.st === 'back') {
-    ctx.strokeStyle = '#ffdfc4'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(b.x - 5, y); ctx.lineTo(b.x - 6, y - 11); ctx.moveTo(b.x + 5, y); ctx.lineTo(b.x + 6, y - 11); ctx.stroke();
-    let bSize = cellSize * 0.85; drawHdBlock(b.tr, b.tc, b.x - bSize/2, y - 11 - bSize, bSize, false);
+    ctx.strokeStyle = '#ffe0bd'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(b.x - 5.5, y); ctx.lineTo(b.x - 6.5, y - 11); ctx.moveTo(b.x + 5.5, y); ctx.lineTo(b.x + 6.5, y - 11); ctx.stroke();
+    let bSize = cellSize * 0.88; drawGlassTile(b.tr, b.tc, b.x - bSize/2, y - 11 - bSize, bSize, b.ci, false);
   }
 }
-
 function loop() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) {
     let v = grid[r][c], x = offsetX + c * cellSize, y = offsetY + r * cellSize;
-    if (v >= 0) drawHdBlock(r, c, x, y, cellSize, false);
-    else if (v === -2) drawHdBlock(r, c, x, y, cellSize, true);
+    if (v >= 0) drawGlassTile(r, c, x, y, cellSize, v, false);
+    else if (v === -2) drawGlassTile(r, c, x, y, cellSize, lockedColor[r][c], true);
   }
   let recheck = false;
   for (let i = ants.length - 1; i >= 0; i--) {
     let a = ants[i]; if (a.delay > 0) { a.delay -= speedMult; continue; }
     let targetPt = a.st === 'to' ? a.path[a.stepIdx] : (a.stepIdx >= 0 ? a.path[a.stepIdx] : { x: canvas.width/2, y: canvas.height+22 });
-    let dx = targetPt.x - a.x, dy = targetPt.y - a.y, dist = Math.hypot(dx, dy), spd = 2.4 * speedMult;
+    let dx = targetPt.x - a.x, dy = targetPt.y - a.y, dist = Math.hypot(dx, dy), spd = 2.5 * speedMult;
     if (dist < spd + 1) {
       if (a.st === 'to') {
         if (a.stepIdx < a.path.length - 1) a.stepIdx++;
@@ -383,7 +403,7 @@ function loop() {
   if (recheck) processLaunchSlots();
   requestAnimationFrame(loop);
 }
-initDefaultLevel(); loop();
+loadLevel(1); loop();
 </script>
 </body>
 </html>

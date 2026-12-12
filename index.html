@@ -28,7 +28,7 @@
   .btn:active { transform: scale(1.08); }
   .btn.used { opacity: 0.35; pointer-events: none; }
   #game-area { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
-  canvas { background: rgba(255, 253, 248, 0.88); border-radius: 20px; border: 2px solid #fff; box-shadow: 0 8px 20px rgba(80,30,20,0.15); }
+  canvas { background: rgba(255, 253, 248, 0.88); border-radius: 20px; border: 2px solid #fff; box-shadow: 0 8px 20px rgba(80,30,20,0.15); display: block; }
   #toy-bar { display: flex; gap: 5px; margin-top: 5px; }
   #deck { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 6px; padding: 0 8px 8px; }
   #launch-box { padding: 5px 7px; border-radius: 16px; }
@@ -99,7 +99,7 @@
 const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
 const LOGICAL_SIZE = 340, DPR = 2;
 canvas.width = LOGICAL_SIZE * DPR; canvas.height = LOGICAL_SIZE * DPR;
-canvas.style.cssText = 'width:340px;height:340px;position:relative;z-index:5;transform:translateZ(0);-webkit-transform:translateZ(0);';
+canvas.style.cssText = 'width:340px;height:340px;display:block;';
 ctx.scale(DPR, DPR);
 function rr(x, y, w, h, r) {
   ctx.beginPath();
@@ -107,12 +107,10 @@ function rr(x, y, w, h, r) {
   ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
   ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
-
 const fileInput = document.getElementById('file-input'), overlay = document.getElementById('overlay');
 const GRID_SIZE = 18, LAUNCH_MAX = 5, NUM_COLS = 4;
 let curLvl = 1, maxUnlocked = 1, palette = [], initGrid = [], initQueues = [], grid = [], lockedColor = [], queues = [[],[],[],[]], slots = [null,null,null,null,null], ants = [], isOver = false;
 let spdMult = 1, combo = 0, customLevels = [], filterIdx = 0;
-
 const FILTERS = [
   { name: '原色鮮豔', css: 'contrast(1.18) saturate(1.4)' },
   { name: '日系粉嫩', css: 'brightness(1.12) contrast(0.95) saturate(1.25)' },
@@ -214,25 +212,26 @@ fileInput.addEventListener('change', (e) => {
   const files = Array.from(e.target.files).slice(0, 10);
   if (!files.length) return;
   filterIdx = (filterIdx + 1) % FILTERS.length;
-  customLevels = [];
-  let loaded = 0;
-  files.forEach((file, idx) => {
+  Promise.all(files.map(file => new Promise((resolve) => {
     const img = new Image();
     img.onload = () => {
       const tc = document.createElement('canvas'); tc.width = GRID_SIZE; tc.height = GRID_SIZE;
       const tCtx = tc.getContext('2d'), minS = Math.min(img.width, img.height);
-      tCtx.filter = FILTERS[filterIdx].css;
       tCtx.drawImage(img, (img.width - minS)/2, (img.height - minS)/2, minS, minS, 0, 0, GRID_SIZE, GRID_SIZE);
       const data = tCtx.getImageData(0, 0, GRID_SIZE, GRID_SIZE).data;
       let g = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(0));
       for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) {
         let i = (r * GRID_SIZE + c) * 4;
-        g[r][c] = (data[i]*3 + data[i+1]*5 + data[i+2]*2) % 8;
+        let lum = data[i]*3 + data[i+1]*5 + data[i+2]*2 + filterIdx * 37;
+        g[r][c] = Math.abs(Math.floor(lum)) % 8;
       }
-      customLevels[idx] = g;
-      if (++loaded === files.length) { curLvl = 1; loadLevel(1); }
+      resolve(g);
     };
+    img.onerror = () => resolve(null);
     img.src = URL.createObjectURL(file);
+  }))).then(results => {
+    const valid = results.filter(Boolean);
+    if (valid.length > 0) { customLevels = valid; curLvl = 1; loadLevel(1); }
   });
 });
 
@@ -353,7 +352,6 @@ function buildSolvablePuzzle(sourceGrid, lvl) {
   }
   restartCur();
 }
-
 let usedPower = { cloud: false, chain: false, mag: false };
 function restartCur() {
   overlay.style.display = 'none'; isOver = false; ants = []; combo = 0;
@@ -455,17 +453,14 @@ function drawChainOverlay() {
 }
 function tryLaunch(colIdx) {
   if (isOver || !queues[colIdx][0]) return;
-  let cr1 = queues[colIdx][0];
-  if (cr1.bbCover) return;
+  let cr1 = queues[colIdx][0]; if (cr1.bbCover) return;
   if (!cr1.linkId) {
     let free = slots.findIndex(s => s === null); if (free === -1) return;
     playSfx('tap'); queues[colIdx].shift();
     slots[free] = { colorIdx: cr1.colorIdx, count: cr1.count, active: 0 };
   } else {
-    let c2 = queues.findIndex(col => col.some(x => x.id === cr1.linkId));
-    let r2 = queues[c2].findIndex(x => x.id === cr1.linkId);
-    let canGo = (c2 === colIdx && r2 === 1) || (c2 !== colIdx && r2 === 0);
-    if (!canGo || slots.filter(s => s === null).length < 2) return;
+    let c2 = queues.findIndex(col => col.some(x => x.id === cr1.linkId)), r2 = queues[c2].findIndex(x => x.id === cr1.linkId);
+    if (!((c2 === colIdx && r2 === 1) || (c2 !== colIdx && r2 === 0)) || slots.filter(s => s === null).length < 2) return;
     playSfx('tap'); let cr2 = queues[c2][r2];
     if (c2 === colIdx) queues[colIdx].splice(0, 2); else { queues[colIdx].shift(); queues[c2].shift(); }
     slots[slots.findIndex(s => s === null)] = { colorIdx: cr1.colorIdx, count: cr1.count, active: 0 };
@@ -482,8 +477,7 @@ function processSlots() {
       let targets = [];
       for (let r = GRID_SIZE - 1; r >= 0; r--) for (let c = 0; c < GRID_SIZE; c++) if (grid[r][c] === s.colorIdx && isExposed(r, c)) targets.push({ r, c });
       targets.sort((a, b) => b.r - a.r || Math.abs(a.c - GRID_SIZE/2) - Math.abs(b.c - GRID_SIZE/2));
-      let take = targets.slice(0, s.count);
-      if (take.length > 0) movedAny = true;
+      let take = targets.slice(0, s.count); if (take.length > 0) movedAny = true;
       take.forEach((t, idx) => {
         grid[t.r][t.c] = -2; lockedColor[t.r][t.c] = s.colorIdx; s.active++;
         ants.push({ x: LOGICAL_SIZE/2, y: LOGICAL_SIZE+10, tr: t.r, tc: t.c, ci: s.colorIdx, slotIdx: i, st: 'to', path: findPerimeterPath(t.r, t.c), stepIdx: 0, delay: idx*6, girl: idx%2===1 });
@@ -518,18 +512,15 @@ let family = [
 ];
 let messes = [], hearts = [], flashAlpha = 0, confetti = [];
 function interact(type) {
-  playSfx('love');
-  let [dad, mom, baby] = family, ageMonth = (curLvl - 1) % 13;
+  playSfx('love'); let [dad, mom, baby] = family, ageMonth = (curLvl - 1) % 13;
   if (type === 'milk') { baby.state = 'milk'; baby.timer = 110; baby.bubble = '🍼飲奶奶~'; dad.x = Math.max(25, baby.x - 24); dad.y = baby.y; dad.bubble = '乖乖飲晒'; }
   else if (type === 'toy') { baby.state = 'play'; baby.timer = 110; baby.bubble = '🧸玩波波!'; }
   else if (type === 'love') {
-    mom.x = Math.min(LOGICAL_SIZE - 25, dad.x + 24); mom.y = dad.y;
-    dad.state = 'kiss'; mom.state = 'kiss'; dad.timer = 110; mom.timer = 110;
+    mom.x = Math.min(LOGICAL_SIZE - 25, dad.x + 24); mom.y = dad.y; dad.state = 'kiss'; mom.state = 'kiss'; dad.timer = 110; mom.timer = 110;
     if (ageMonth === 12) { dad.bubble = '🎂1歲生日快樂!'; mom.bubble = '吹蠟燭啦🕯️'; for (let i = 0; i < 25; i++) confetti.push({ x: Math.random() * LOGICAL_SIZE, y: -10, vy: 1 + Math.random() * 2, c: ALL_COLORS[i % 8] }); }
     else { dad.bubble = '❤️'; mom.bubble = '💋'; }
   } else if (type === 'clean') { messes = []; dad.state = 'clean'; dad.timer = 70; dad.bubble = '🧹極速掃乾淨!'; }
 }
-
 function canStand(nx, ny) {
   if (nx < 22 || nx > LOGICAL_SIZE - 22 || ny < 28 || ny > LOGICAL_SIZE - 20) return false;
   for (let [px, py] of [[nx - 10, ny - 10], [nx + 10, ny - 10], [nx - 10, ny + 10], [nx + 10, ny + 10]]) {
@@ -579,6 +570,7 @@ function updateFamily() {
   for (let i = hearts.length - 1; i >= 0; i--) { hearts[i].y -= 0.6 * spdMult; hearts[i].life -= spdMult; if (hearts[i].life <= 0) hearts.splice(i, 1); }
   for (let i = confetti.length - 1; i >= 0; i--) { confetti[i].y += confetti[i].vy * spdMult; if (confetti[i].y > LOGICAL_SIZE) confetti.splice(i, 1); }
 }
+
 function drawActors() {
   for (let m of messes) { ctx.fillStyle = '#795548'; ctx.beginPath(); ctx.ellipse(m.x, m.y+3, 7, 3.5, 0, 0, 7); ctx.ellipse(m.x, m.y, 4.5, 2.5, 0, 0, 7); ctx.fill(); }
   const ageMonth = (curLvl - 1) % 13;
@@ -587,8 +579,7 @@ function drawActors() {
     const isMoving = f.state === 'walk', swing = isMoving ? Math.sin(f.phase * 1.4) : 0;
     const bounce = isMoving ? Math.abs(Math.cos(f.phase * 1.4)) * -2.2 : Math.sin(f.phase * 0.5) * -0.8;
     const x = f.x, y = f.y + (f.state === 'fall' ? 5 : bounce);
-    ctx.save();
-    ctx.fillStyle = 'rgba(45,27,18,0.14)'; ctx.beginPath(); ctx.ellipse(x, f.y + 18, f.role === 'baby' ? 10 : 12, 3.5, 0, 0, 7); ctx.fill();
+    ctx.save(); ctx.fillStyle = 'rgba(45,27,18,0.14)'; ctx.beginPath(); ctx.ellipse(x, f.y + 18, f.role === 'baby' ? 10 : 12, 3.5, 0, 0, 7); ctx.fill();
     if (f.role === 'dad') {
       ctx.strokeStyle = '#2f3640'; ctx.lineWidth = 4.2; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(x-4.5, y+9); ctx.lineTo(x-5.5-swing*3.5, y+17); ctx.moveTo(x+4.5, y+9); ctx.lineTo(x+5.5+swing*3.5, y+17); ctx.stroke();
@@ -614,8 +605,7 @@ function drawActors() {
       ctx.beginPath(); ctx.moveTo(x-4, y+9); ctx.lineTo(x-5-swing*3, y+(crawl?13:15.5)); ctx.moveTo(x+4, y+9); ctx.lineTo(x+5+swing*3, y+(crawl?13:15.5)); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(x-7.5, y+1); ctx.lineTo(x-11+swing*3.5, y+7.5); ctx.moveTo(x+7.5, y+1); ctx.lineTo(x+11-swing*3.5, y+7.5); ctx.stroke();
       ctx.fillStyle = ageMonth <= 3 ? '#fff5f7' : (ageMonth <= 7 ? '#ffecef' : '#e3f2fd');
-      ctx.strokeStyle = '#f8bbd0'; ctx.lineWidth = 1;
-      rr(x-8.5, y-2, 17, 13, 6); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#f8bbd0'; ctx.lineWidth = 1; rr(x-8.5, y-2, 17, 13, 6); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#ff80ab'; ctx.beginPath(); ctx.arc(x-3, y+4, 1.3, 0, 7); ctx.arc(x+3.5, y+6, 1.3, 0, 7); ctx.arc(x, y+8.5, 1.2, 0, 7); ctx.fill();
       if (ageMonth >= 4 && ageMonth <= 7) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x-3.5, y+0.5, 3.8, 0, 3.14); ctx.arc(x+3.5, y+0.5, 3.8, 0, 3.14); ctx.fill(); }
       if (headSprites.baby) ctx.drawImage(headSprites.baby, x-19, y-31, 38, 31);
@@ -638,8 +628,7 @@ function drawBlock(x, y, s, hex, isT) {
 
 function loop() {
   try {
-    ctx.fillStyle = '#fffdf8'; ctx.fillRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
- updateFamily();
+    ctx.fillStyle = '#fffdf8'; ctx.fillRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE); updateFamily();
     for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) {
       let v = grid[r][c], x = offsetX + c * cellSize, y = offsetY + r * cellSize;
       if (v >= 0) drawBlock(x, y, cellSize, palette[v].hex, false);

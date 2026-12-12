@@ -97,9 +97,9 @@
 </div>
 <script>
 const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
-const LOGICAL_SIZE = 340, DPR = 2;
-canvas.width = LOGICAL_SIZE * DPR; canvas.height = LOGICAL_SIZE * DPR;
-canvas.style.cssText = 'width:340px;height:340px;display:block;';
+const LOGICAL_SIZE = 340;
+canvas.width = LOGICAL_SIZE; canvas.height = LOGICAL_SIZE;
+canvas.style.cssText = 'width:340px;height:340px;display:block;isolation:isolate;';
 ctx.scale(DPR, DPR);
 function rr(x, y, w, h, r) {
   ctx.beginPath();

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>一家三口成長像素積木 v16.0</title>
+<title>一家三口成長像素積木 v16.1</title>
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
   body {
@@ -61,7 +61,7 @@
   .crate {
     width: 100%; aspect-ratio: 1 / 0.92; border-radius: 10px; display: flex; align-items: center; justify-content: center;
     font-size: 15px; font-weight: 900; color: #fff; text-shadow: 0 1.5px 2px rgba(45, 22, 8, 0.85);
-    border: 2px solid rgba(255, 255, 255, 0.72); position: relative;
+    border: 2px solid rgba(255, 255, 255, 0.72); position: relative; overflow: hidden;
     box-shadow: inset 0 3px 4px rgba(255, 255, 255, 0.5), inset 0 -3px 4px rgba(0, 0, 0, 0.22), 0 3px 5px rgba(61, 36, 21, 0.2);
     opacity: 0.88; transition: transform 0.14s, box-shadow 0.14s;
   }
@@ -71,9 +71,24 @@
   }
   .crate.top:active { transform: translateY(1px) scale(0.96); }
   .crate.in-launch { height: 100%; aspect-ratio: auto; font-size: 15px; opacity: 1; }
-  .cloud-norm { background: linear-gradient(145deg, #ffffff 0%, #eef2f7 60%, #dce4ee 100%) !important; color: #5a6b7c !important; text-shadow: none !important; border-color: #fff !important; }
-  .cloud-perm { background: linear-gradient(145deg, #fff3cd 0%, #ffe08a 60%, #f5c35b 100%) !important; color: #5c3a14 !important; text-shadow: none !important; border-color: #fff8e1 !important; }
-  .mystery-box { background: linear-gradient(145deg, #636e72 0%, #2d3436 100%) !important; color: #dfe6e9 !important; border-color: #b2bec3 !important; }
+  .cloud-norm {
+    background: radial-gradient(circle at 30% 35%, #ffffff 35%, #e6eef8 85%, #cfdceb 100%) !important;
+    color: #5a6b7c !important; text-shadow: none !important; border: 2px solid #ffffff !important;
+    box-shadow: inset 0 -4px 6px rgba(140, 165, 195, 0.45), 0 3px 6px rgba(61, 36, 21, 0.2) !important;
+  }
+  .cloud-norm::before, .cloud-perm::before {
+    content: ''; position: absolute; width: 22px; height: 22px; border-radius: 50%;
+    background: inherit; top: -6px; left: 6px; box-shadow: 16px 2px 0 -2px rgba(255,255,255,0.85);
+  }
+  .cloud-perm {
+    background: radial-gradient(circle at 30% 35%, #fff8dc 35%, #ffe082 85%, #f6c244 100%) !important;
+    color: #5c3a14 !important; text-shadow: none !important; border: 2px solid #fffdf0 !important;
+    box-shadow: inset 0 -4px 6px rgba(190, 130, 30, 0.45), 0 3px 6px rgba(61, 36, 21, 0.25) !important;
+  }
+  .mystery-box {
+    background: repeating-linear-gradient(45deg, #4b5563 0, #4b5563 6px, #374151 6px, #374151 12px) !important;
+    color: #fef08a !important; border-color: #9ca3af !important;
+  }
   .power-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
   .power-btn { padding: 5px 4px; font-size: 11px; border-radius: 11px; text-align: center; }
   .modal {
@@ -94,8 +109,9 @@
   <div class="row"><button class="btn btn-accent" id="lvl-btn" onclick="openAlbum()">🏆 Lv.1 (0個月)</button></div>
   <div class="row">
     <button class="btn" id="bgm-btn" onclick="toggleAudio()">🔊</button>
-    <button class="btn btn-mint" id="spd-btn" onclick="toggleSpd()">1x</button>
+    <button class="btn btn-mint" id="spd-btn" onclick="toggleSpd()">0.25x</button>
     <button class="btn" onclick="restartCur()">重玩</button>
+    <button class="btn" onclick="openCustomEditor()">✏️自訂</button>
     <label class="btn" for="file-input">📷相簿</label>
   </div>
   <input type="file" id="file-input" accept="image/*" multiple>
@@ -144,9 +160,22 @@
     <button class="btn" style="width:100%;" onclick="document.getElementById('album-modal').style.display='none'">關閉</button>
   </div>
 </div>
+<div class="modal" id="custom-modal">
+  <div class="modal-card">
+    <h3 style="margin:0 0 6px;">✏️ 自訂關卡像素畫板 (28×28)</h3>
+    <div id="ed-colors" style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-bottom:6px;"></div>
+    <canvas id="edCanvas" width="224" height="224" style="border:2px solid #cfa574;border-radius:10px;background:#fff;touch-action:none;"></canvas>
+    <div class="row" style="justify-content:center;gap:6px;margin-top:8px;">
+      <button class="btn" onclick="clearEditor()">🗑️ 清空</button>
+      <button class="btn btn-accent" onclick="fillEditorDemo()">✨ 範例心心</button>
+      <button class="btn btn-mint" onclick="playCustomEditor()">▶️ 立即試玩</button>
+      <button class="btn" onclick="document.getElementById('custom-modal').style.display='none'">關閉</button>
+    </div>
+  </div>
+</div>
 <div class="modal" id="debug-modal">
   <div class="modal-card" style="max-height:86dvh;overflow-y:auto;">
-    <h3 style="margin:0 0 6px;">🛠️ v16.0 全機關 & 彩蛋測試面板</h3>
+    <h3 style="margin:0 0 6px;">🛠️ v16.1 全機關 & 彩蛋測試面板</h3>
     <div style="font-size:11px;font-weight:800;text-align:left;margin:3px 0;">👶 切換 BB 0–12 個月成長變化：</div>
     <div id="dbg-months" style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:6px;"></div>
     <div style="font-size:11px;font-weight:800;text-align:left;margin:3px 0;">🎯 自選跳關 (Lv.1–20) & 模式切換：</div>
@@ -208,16 +237,19 @@ function rr(c, x, y, w, h, r) {
 }
 
 const fileInput = document.getElementById('file-input'), overlay = document.getElementById('overlay');
-const GRID_SIZE = 22, LAUNCH_MAX = 5, NUM_COLS = 4, cellSize = 12;
+const GRID_SIZE = 28, LAUNCH_MAX = 5, NUM_COLS = 4, cellSize = 9.5;
 const offsetX = Math.floor((LOGICAL_W - GRID_SIZE * cellSize) / 2), offsetY = 10;
-const HOUSE = { x: LOGICAL_W / 2, y: offsetY + GRID_SIZE * cellSize + 32 };
+const HOUSE = { x: LOGICAL_W / 2, y: offsetY + GRID_SIZE * cellSize + 30 };
 
 let curLvl = 1, maxUnlocked = 1, overrideMonth = null;
 let palette = [], initGrid = [], initQueues = [], grid = [], lockedColor = [], woodBoxes = [];
 let queues = [[], [], [], []], slots = [null, null, null, null, null], ants = [];
-let isOver = false, spdMult = 1, customLevels = [], fxEffects = [];
+let isOver = false, spdMult = 0.25, customLevels = [], fxEffects = [];
 
-const ALL_COLORS = ['#e85d56', '#3a86ff', '#2ec4b6', '#ff9f1c', '#8338ec', '#ff6b9d', '#00bbf9', '#70ae6e', '#f15bb5', '#5e60ce'];
+const ALL_COLORS = [
+  '#f4f6fb', '#4a2c18', '#ff9f1c', '#ffe66d', '#ff6b8b',
+  '#4cc9f0', '#52b788', '#a06cd5', '#ff595e', '#8ecae6'
+];
 
 let audioCtx = null, isMuted = false, bgmTimer = null, bgmStep = 0;
 const BGM_NOTES = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46, 523.25, 659.25, 783.99, 1046.5, 987.77, 783.99, 659.25, 587.33];
@@ -256,9 +288,8 @@ const headSprites = { dad: null, mom: null, baby: null };
       const cCtx = c.getContext('2d'); cCtx.drawImage(img, idx * sw, sy, sw, sh, 0, 0, sw, sh);
       const imgData = cCtx.getImageData(0, 0, sw, sh), d = imgData.data, mask = new Uint8Array(sw * sh);
       for (let i = 0; i < sw * sh; i++) {
-        const p = i * 4, r = d[p], g = d[p + 1], b = d[p + 2], minC = Math.min(r, g, b);
-        if (d[p + 3] < 50 || minC > 243) { d[p + 3] = 0; }
-        else { d[p + 3] = 255; mask[i] = 1; }
+        const p = i * 4, minC = Math.min(d[p], d[p + 1], d[p + 2]);
+        if (d[p + 3] < 50 || minC > 243) d[p + 3] = 0; else { d[p + 3] = 255; mask[i] = 1; }
       }
       const vis = new Uint8Array(sw * sh); let best = [];
       for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
@@ -278,21 +309,18 @@ const headSprites = { dad: null, mom: null, baby: null };
       const keep = new Uint8Array(sw * sh); best.forEach(i => keep[i] = 1);
       let minX = sw, minY = sh, maxX = 0, maxY = 0;
       for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
-        const i = y * sw + x;
-        if (!keep[i]) { d[i * 4 + 3] = 0; continue; }
+        const i = y * sw + x; if (!keep[i]) { d[i * 4 + 3] = 0; continue; }
         if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y;
       }
       cCtx.putImageData(imgData, 0, 0);
       if (maxX > minX && maxY > minY) {
         const cw = maxX - minX + 1, ch = maxY - minY + 1, pad = 4;
         const trim = document.createElement('canvas'); trim.width = cw + pad * 2; trim.height = ch + pad * 2;
-        const tCtx = trim.getContext('2d');
-        tCtx.shadowColor = '#3d2415'; tCtx.shadowBlur = 2.5;
+        const tCtx = trim.getContext('2d'); tCtx.shadowColor = '#3d2415'; tCtx.shadowBlur = 2.5;
         for (let ox = -1; ox <= 1; ox++) for (let oy = -1; oy <= 1; oy++) tCtx.drawImage(c, minX, minY, cw, ch, pad + ox, pad + oy, cw, ch);
         tCtx.shadowBlur = 0; tCtx.drawImage(c, minX, minY, cw, ch, pad, pad, cw, ch);
-        let sumX = 0, cnt = 0, neckY = minY + Math.floor(ch * 0.68);
-        for (let y = neckY; y <= maxY; y++) for (let x = minX; x <= maxX; x++) if (keep[y * sw + x]) { sumX += (x - minX); cnt++; }
-        headSprites[role] = { canvas: trim, ratio: trim.width / trim.height, anchorX: cnt > 0 ? ((sumX / cnt) + pad) / trim.width : 0.5 };
+        const chinRatio = role === 'mom' ? 0.80 : 0.94;
+        headSprites[role] = { canvas: trim, ratio: trim.width / trim.height, anchorX: 0.5, chinRatio };
       }
     });
   };
@@ -301,97 +329,71 @@ const headSprites = { dad: null, mom: null, baby: null };
 
 let seed = 1;
 function sRand() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
-function toggleSpd() { playSfx('tap'); spdMult = spdMult >= 4 ? 1 : (spdMult === 1 ? 2 : 4); document.getElementById('spd-btn').innerText = spdMult + 'x'; }
+const SPD_STEPS = [0.25, 0.5, 1, 2, 4];
+function toggleSpd() {
+  playSfx('tap');
+  spdMult = SPD_STEPS[(SPD_STEPS.indexOf(spdMult) + 1) % SPD_STEPS.length];
+  document.getElementById('spd-btn').innerText = spdMult + 'x';
+}
 function getBabyAgeLabel(lvl) {
   if (customLevels.length > 0) return `相簿 ${lvl}/${customLevels.length}`;
   let m = overrideMonth !== null ? overrideMonth : ((lvl - 1) % 13);
   return m === 12 ? '1歲生日🎂' : `${m}個月`;
 }
 function buildThemePixelArt(themeIdx, numColors) {
-  let g = Array.from({ length: GRID_SIZE }, (_, r) => Array.from({ length: GRID_SIZE }, (__, c) => ((Math.floor(r / 4) + Math.floor(c / 4)) % 2)));
-  const set = (r, c, col) => { if (r >= 0 && r < GRID_SIZE && c >= 0 && c < GRID_SIZE) g[r][c] = col % numColors; };
-  const fillRect = (r1, c1, r2, c2, col) => { for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) set(r, c, col); };
-  const fillCircle = (cr, cc, rad, col) => {
+  let g = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(0));
+  const mapC = c => c === 0 ? 0 : (c === 1 ? 1 : (2 + ((c - 2) % Math.max(1, numColors - 2))));
+  const set = (r, c, col) => { if (r >= 0 && r < GRID_SIZE && c >= 0 && c < GRID_SIZE) g[r][c] = mapC(col); };
+  const rect = (r1, c1, r2, c2, col) => { for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) set(r, c, col); };
+  const circ = (cr, cc, rad, col) => {
     for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) if (Math.hypot(r - cr, c - cc) <= rad) set(r, c, col);
   };
-  let t = themeIdx % 8;
-  if (t === 0) {
-    fillRect(2, 10, 4, 11, 3); fillRect(5, 8, 6, 13, 5); fillRect(7, 6, 19, 15, 6);
-    fillRect(11, 7, 18, 14, 2); fillRect(9, 10, 17, 10, 3);
-  } else if (t === 1) {
-    fillCircle(7.5, 10.5, 3.2, 3); fillRect(10, 6, 12, 15, 5);
-    fillCircle(15.5, 10.5, 4.0, 5); fillCircle(15.5, 10.5, 2.0, 3);
-  } else if (t === 2) {
-    fillCircle(8, 8.5, 3.8, 3); fillCircle(14.5, 12, 5.2, 3);
-    fillRect(7, 4, 8, 5, 0); set(6, 7, 4); fillCircle(14.5, 12, 2.6, 2);
-  } else if (t === 3) {
-    fillCircle(5, 6, 2.6, 3); fillCircle(5, 15, 2.6, 3); fillCircle(9.5, 10.5, 5.2, 3);
-    fillCircle(16, 10.5, 5.0, 3); fillCircle(10.5, 10.5, 2.2, 5); set(8, 8, 4); set(8, 13, 4);
-  } else if (t === 4) {
-    fillRect(5, 11, 11, 17, 1); fillRect(11, 5, 15, 17, 5);
-    fillRect(8, 3, 11, 5, 4); fillCircle(17.5, 7.5, 2.2, 4); fillCircle(17.5, 15, 2.2, 4);
-  } else if (t === 5) {
-    for (let r = 2; r <= 9; r++) fillRect(r, 10 - (r - 2), r, 11 + (r - 2), 0);
-    fillRect(10, 5, 19, 16, 3); fillRect(14, 10, 19, 11, 4); fillRect(11, 7, 13, 8, 6);
-  } else if (t === 6) {
-    for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) {
-      let d = Math.hypot(r - 15, c - 10.5);
-      if (r <= 15 && d <= 9.2 && d >= 7.6) set(r, c, 0);
-      else if (r <= 15 && d < 7.6 && d >= 6.0) set(r, c, 3);
-      else if (r <= 15 && d < 6.0 && d >= 4.4) set(r, c, 2);
-      else if (r <= 15 && d < 4.4 && d >= 2.8) set(r, c, 6);
+  const outline = () => {
+    let cp = g.map(r => [...r]);
+    for (let r = 1; r < GRID_SIZE - 1; r++) for (let c = 1; c < GRID_SIZE - 1; c++) {
+      if (cp[r][c] === 0 && [[-1, 0], [1, 0], [0, -1], [0, 1]].some(([dr, dc]) => cp[r + dr][c + dc] > 1)) g[r][c] = 1;
     }
-    fillCircle(15.5, 4, 2.4, 5); fillCircle(15.5, 17, 2.4, 5);
+  };
+  let t = themeIdx % 6;
+  if (t === 0) {
+    circ(6, 7, 3.3, 2); circ(6, 20, 3.3, 2); circ(6, 7, 1.6, 4); circ(6, 20, 1.6, 4);
+    circ(12, 13.5, 6.8, 2); circ(13.5, 13.5, 3.0, 3); set(12, 13.5, 1); set(10, 10, 1); set(10, 17, 1);
+    circ(21.5, 13.5, 6.5, 2); circ(19.5, 13.5, 4.2, 4); rect(23, 6, 25, 9, 3); rect(23, 18, 25, 21, 3);
+  } else if (t === 1) {
+    circ(4.5, 13.5, 2.5, 3); rect(7, 9, 9, 18, 5); rect(10, 8, 24, 19, 5); rect(12, 10, 22, 17, 3);
+    for (let r = 13; r <= 21; r += 3) rect(r, 14, r, 16, 1);
+  } else if (t === 2) {
+    circ(9.5, 11, 4.8, 3); circ(18, 15.5, 6.6, 3); circ(18.5, 16.5, 3.4, 2);
+    rect(10, 4, 11, 6, 2); set(8, 10, 1); set(13, 18, 2);
+  } else if (t === 3) {
+    for (let r = 0; r <= 19; r++) for (let c = 0; c < GRID_SIZE; c++) {
+      let d = Math.hypot(r - 19, c - 13.5);
+      if (d <= 11.5 && d > 9.5) set(r, c, 8); else if (d <= 9.5 && d > 7.5) set(r, c, 2);
+      else if (d <= 7.5 && d > 5.5) set(r, c, 6); else if (d <= 5.5 && d > 3.5) set(r, c, 5);
+    }
+    circ(20, 6, 3.4, 3); circ(19, 9, 3.0, 3); circ(20, 21, 3.4, 3); circ(19, 18, 3.0, 3);
+  } else if (t === 4) {
+    for (let i = 0; i < 8; i++) rect(5 + i, 13 - i, 5 + i, 14 + i, 8);
+    rect(13, 6, 24, 21, 3); rect(18, 12, 24, 15, 2); rect(15, 8, 17, 10, 5); rect(15, 17, 17, 19, 5);
   } else {
-    set(2, 8, 0); set(2, 11, 0); set(2, 13, 0); fillRect(3, 8, 6, 8, 3); fillRect(3, 11, 6, 11, 3); fillRect(3, 13, 6, 13, 3);
-    fillRect(7, 6, 12, 15, 5); fillRect(10, 6, 10, 15, 3); fillRect(13, 4, 19, 17, 2); fillRect(16, 4, 16, 17, 5);
+    rect(4, 13, 7, 14, 3); set(3, 13, 8); set(3, 14, 2);
+    rect(8, 8, 14, 19, 4); rect(10, 8, 11, 19, 3); set(8, 10, 8); set(8, 17, 8);
+    rect(15, 5, 23, 22, 5); rect(18, 5, 19, 22, 4); rect(24, 4, 25, 23, 2);
   }
+  outline();
   return g;
 }
-
-fileInput.addEventListener('change', (e) => {
-  const files = Array.from(e.target.files).slice(0, 10); if (!files.length) return;
-  Promise.all(files.map((file) => new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => {
-      const tc = document.createElement('canvas'); tc.width = GRID_SIZE; tc.height = GRID_SIZE;
-      const tCtx = tc.getContext('2d'), minS = Math.min(img.width, img.height);
-      tCtx.filter = 'contrast(1.18) saturate(1.25)';
-      tCtx.drawImage(img, (img.width - minS) / 2, (img.height - minS) / 2, minS, minS, 0, 0, GRID_SIZE, GRID_SIZE);
-      const data = tCtx.getImageData(0, 0, GRID_SIZE, GRID_SIZE).data, px = [];
-      for (let i = 0; i < GRID_SIZE * GRID_SIZE; i++) px.push([data[i * 4], data[i * 4 + 1], data[i * 4 + 2]]);
-      let centers = Array.from({ length: 8 }, (_, k) => [...px[Math.floor((k + 0.5) * px.length / 8)]]);
-      for (let it = 0; it < 6; it++) {
-        let sums = Array.from({ length: 8 }, () => [0, 0, 0, 0]);
-        px.forEach(p => {
-          let bi = 0, bd = 1e9;
-          centers.forEach((c, ci) => { let d = (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2 + (p[2] - c[2]) ** 2; if (d < bd) { bd = d; bi = ci; } });
-          sums[bi][0] += p[0]; sums[bi][1] += p[1]; sums[bi][2] += p[2]; sums[bi][3]++;
-        });
-        sums.forEach((s, ci) => { if (s[3] > 0) centers[ci] = [Math.round(s[0] / s[3]), Math.round(s[1] / s[3]), Math.round(s[2] / s[3])]; });
-      }
-      const pal = centers.map(c => ({ hex: `#${c.map(v => v.toString(16).padStart(2, '0')).join('')}` }));
-      let g = Array.from({ length: GRID_SIZE }, (_, r) => Array.from({ length: GRID_SIZE }, (__, c) => {
-        let p = px[r * GRID_SIZE + c], bi = 0, bd = 1e9;
-        centers.forEach((ct, ci) => { let d = (p[0] - ct[0]) ** 2 + (p[1] - ct[1]) ** 2 + (p[2] - ct[2]) ** 2; if (d < bd) { bd = d; bi = ci; } });
-        return bi;
-      }));
-      resolve({ grid: g, pal });
-    };
-    img.onerror = () => resolve(null); img.src = URL.createObjectURL(file);
-  }))).then(res => { const v = res.filter(Boolean); if (v.length) { customLevels = v; overrideMonth = null; loadLevel(1); } });
-});
 function isPhotoMode() { return customLevels.length > 0 && customLevels[curLvl - 1]; }
 function generateComplexGrid(lvl) {
   if (isPhotoMode()) { palette = customLevels[lvl - 1].pal; return customLevels[lvl - 1].grid.map(r => [...r]); }
-  let numColors = lvl <= 4 ? 5 : (lvl <= 10 ? 7 : 9);
+  let numColors = lvl <= 4 ? 6 : (lvl <= 10 ? 8 : 10);
   palette = ALL_COLORS.slice(0, numColors).map(hex => ({ hex }));
-  let g = buildThemePixelArt(lvl <= 8 ? (lvl - 1) : ((lvl * 3 + 1) % 8), numColors);
+  let g = buildThemePixelArt(lvl <= 6 ? (lvl - 1) : ((lvl * 3 + 1) % 6), numColors);
   if (lvl >= 9) {
     seed = lvl * 6151;
-    for (let i = 0; i < Math.min(35, (lvl - 8) * 3); i++) {
+    for (let i = 0; i < Math.min(24, (lvl - 8) * 2); i++) {
       let r = 1 + Math.floor(sRand() * (GRID_SIZE - 2)), c = 1 + Math.floor(sRand() * (GRID_SIZE - 2));
-      g[r][c] = (g[r][c] + 1 + Math.floor(sRand() * 2)) % numColors;
+      if (g[r][c] === 0) g[r][c] = 2 + Math.floor(sRand() * (numColors - 2));
     }
   }
   return g;
@@ -413,12 +415,12 @@ function buildStrategicPuzzle(sourceGrid, lvl) {
   seed = lvl * 3571; initGrid = sourceGrid.map(r => [...r]);
   let initBoxes = [];
   if (!isPhotoMode() && lvl >= 5) {
-    initBoxes.push({ r: 10, c: 4, ci: 0, target: 14, rem: 14 });
-    if (lvl >= 10) initBoxes.push({ r: 10, c: 14, ci: 1, target: 16, rem: 16 });
+    initBoxes.push({ r: 12, c: 5, ci: 0, target: 18, rem: 18 });
+    if (lvl >= 10) initBoxes.push({ r: 12, c: 18, ci: 1, target: 20, rem: 20 });
   }
   let sim = sourceGrid.map(r => [...r]), simBoxes = initBoxes.map(b => ({ ...b })), ordered = [], uid = 1, step = 0;
-  let maxChunk = lvl <= 4 ? 14 : (lvl <= 10 ? 12 : 10);
-  while (step++ < 1200) {
+  let maxChunk = lvl <= 4 ? 18 : (lvl <= 10 ? 15 : 12);
+  while (step++ < 1500) {
     let exp = Array.from({ length: palette.length }, () => []), remCnt = 0;
     for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) {
       if (sim[r][c] >= 0) { remCnt++; if (isExposed(r, c, sim, simBoxes)) exp[sim[r][c]].push({ r, c }); }
@@ -428,7 +430,7 @@ function buildStrategicPuzzle(sourceGrid, lvl) {
     if (!cands.length) { simBoxes.forEach(b => b.rem = 0); continue; }
     cands.sort((a, b) => a.cells.length - b.cells.length);
     let pick = cands[Math.floor(sRand() * Math.min(2, cands.length))];
-    let take = Math.min(pick.cells.length, Math.max(4, maxChunk - Math.floor(sRand() * 4)));
+    let take = Math.min(pick.cells.length, Math.max(5, maxChunk - Math.floor(sRand() * 4)));
     pick.cells.slice(0, take).forEach(pt => sim[pt.r][pt.c] = -1);
     simBoxes.forEach(b => { if (b.rem > 0 && b.ci === pick.ci) b.rem = Math.max(0, b.rem - take); });
     let cloud = (lvl >= 3 && sRand() < 0.22) ? ((lvl >= 7 && sRand() < 0.4) ? 2 : 1) : 0;
@@ -478,7 +480,9 @@ function renderUI() {
     if (slots[i]) {
       const d = document.createElement('div'); d.className = 'crate in-launch';
       d.style.backgroundColor = palette[slots[i].colorIdx].hex;
-      d.innerText = slots[i].count > 0 ? `${slots[i].count}` : '🏃'; s.appendChild(d);
+      const remOut = slots[i].remLaunch !== undefined ? slots[i].remLaunch : slots[i].count;
+      d.innerText = remOut > 0 ? `${remOut}` : '0';
+      s.appendChild(d);
     }
   }
   for (let c = 0; c < NUM_COLS; c++) {
@@ -490,7 +494,7 @@ function renderUI() {
       if (cr.cloud === 1) cls += ' cloud-norm'; else if (cr.cloud === 2) cls += ' cloud-perm'; else if (cr.mystery) cls += ' mystery-box';
       d.className = cls;
       if (cr.cloud === 0 && !cr.mystery) d.style.backgroundColor = palette[cr.colorIdx].hex;
-      d.innerText = cr.bbCover ? '👶' : (cr.cloud === 1 ? '☁️' : (cr.cloud === 2 ? '☁️🔒' : (cr.mystery ? '?' : `${cr.count}`)));
+      d.innerText = cr.bbCover ? '👶' : (cr.cloud === 1 ? '' : (cr.cloud === 2 ? '🔒' : (cr.mystery ? '?' : `${cr.count}`)));
       if (rIdx === 0) d.onclick = () => tryLaunch(c);
       colDiv.appendChild(d);
     });
@@ -509,16 +513,20 @@ function drawChainOverlay() {
         let e1 = document.getElementById(`crate-${cr.id}`), e2 = document.getElementById(`crate-${queues[c][r + 1].id}`);
         if (e1 && e2) {
           let r1 = e1.getBoundingClientRect(), r2 = e2.getBoundingClientRect();
-          let cx = r1.left - base.left + r1.width / 2, y1 = r1.bottom - base.top - 4, y2 = r2.top - base.top + 4;
-          let bar = document.createElement('div');
-          bar.style.cssText = `position:absolute;left:${cx - 5}px;top:${y1}px;width:10px;height:${Math.max(10, y2 - y1)}px;border-radius:5px;background:linear-gradient(90deg,#95a5a6,#dfe6e9,#636e72);border:1.5px solid #2d3436;box-shadow:0 2px 3px rgba(0,0,0,0.4);`;
-          wrap.appendChild(bar);
+          let cx = r1.left - base.left + r1.width / 2, y1 = r1.bottom - base.top - 5, y2 = r2.top - base.top + 5;
+          for (let k = 0; k < 3; k++) {
+            let link = document.createElement('div');
+            let ly = y1 + ((y2 - y1) / 3) * k - 2;
+            link.style.cssText = `position:absolute;left:${cx - 5}px;top:${ly}px;width:10px;height:9px;border-radius:4px;border:2.2px solid #dfe6e9;box-shadow:0 0 0 1.2px #2d3436,inset 0 0 0 1px #636e72;`;
+            wrap.appendChild(link);
+          }
         }
       }
     }
   }
   qGrid.appendChild(wrap);
 }
+
 function usePower(type) {
   if (isOver || usedPower[type]) return; playSfx('power');
   if (type === 'cloud') {
@@ -579,12 +587,12 @@ function tryLaunch(colIdx) {
   if (!cr1.linkDown) {
     let free = slots.findIndex(s => s === null); if (free === -1) return;
     playSfx('tap'); queues[colIdx].shift();
-    slots[free] = { colorIdx: cr1.colorIdx, count: cr1.count, active: 0 };
+    slots[free] = { colorIdx: cr1.colorIdx, count: cr1.count, remLaunch: cr1.count, active: 0 };
   } else {
     if (!queues[colIdx][1] || slots.filter(s => s === null).length < 2) return;
     playSfx('tap'); let cr2 = queues[colIdx][1]; queues[colIdx].splice(0, 2);
-    slots[slots.findIndex(s => s === null)] = { colorIdx: cr1.colorIdx, count: cr1.count, active: 0 };
-    slots[slots.findIndex(s => s === null)] = { colorIdx: cr2.colorIdx, count: cr2.count, active: 0 };
+    slots[slots.findIndex(s => s === null)] = { colorIdx: cr1.colorIdx, count: cr1.count, remLaunch: cr1.count, active: 0 };
+    slots[slots.findIndex(s => s === null)] = { colorIdx: cr2.colorIdx, count: cr2.count, remLaunch: cr2.count, active: 0 };
   }
   renderUI(); processSlots();
 }
@@ -601,7 +609,7 @@ function processSlots() {
         grid[t.r][t.c] = -2; lockedColor[t.r][t.c] = s.colorIdx; s.active++;
         ants.push({
           x: HOUSE.x, y: HOUSE.y, tr: t.r, tc: t.c, ci: s.colorIdx,
-          slotIdx: i, st: 'to', path: findPerimeterPath(t.r, t.c), stepIdx: 0, delay: idx * 4, girl: idx % 2 === 1
+          slotIdx: i, st: 'to', path: findPerimeterPath(t.r, t.c), stepIdx: 0, delay: idx * 4, counted: false, girl: idx % 2 === 1
         });
       });
       s.count -= take.length;
@@ -647,15 +655,15 @@ function dbgToggleMode() {
   document.getElementById('debug-modal').style.display = 'none';
   if (customLevels.length > 0) switchToDefaultMode();
   else {
-    const pal = ['#ff6b6b', '#4ecdc4', '#ffe66d', '#1a535c', '#ff9f1c', '#a06cd5', '#2ec4b6', '#f7fff7'].map(hex => ({ hex }));
-    let g = Array.from({ length: GRID_SIZE }, (_, r) => Array.from({ length: GRID_SIZE }, (__, c) => Math.hypot(r - 10.5, c - 10.5) < 7 ? (Math.hypot(r - 8, c - 8) < 1.5 || Math.hypot(r - 8, c - 13) < 1.5 ? 3 : 2) : ((r + c) % 2)));
+    const pal = ALL_COLORS.slice(0, 8).map(hex => ({ hex }));
+    let g = Array.from({ length: GRID_SIZE }, (_, r) => Array.from({ length: GRID_SIZE }, (__, c) => Math.hypot(r - 13.5, c - 13.5) < 9 ? (Math.hypot(r - 10, c - 10) < 2 || Math.hypot(r - 10, c - 17) < 2 ? 1 : 3) : 0));
     customLevels = [{ grid: g, pal }]; loadLevel(1);
   }
 }
 function dbgMech(kind) {
   document.getElementById('debug-modal').style.display = 'none';
   if (kind === 'woodbox') {
-    if (!woodBoxes.length) woodBoxes.push({ r: 9, c: 9, ci: 0, target: 12, rem: 12 });
+    if (!woodBoxes.length) woodBoxes.push({ r: 11, c: 11, ci: 2, target: 14, rem: 14 });
     else { woodBoxes.forEach(b => b.rem = 0); playSfx('power'); }
   } else if (kind === 'mystery') {
     if (queues[1][1]) queues[1][1].mystery = true;
@@ -668,7 +676,7 @@ function dbgMech(kind) {
     if (queues[2][1]) queues[2][1].cloud = 2;
     renderUI();
   } else if (kind === 'clearhole') {
-    for (let r = 5; r <= 16; r++) for (let c = 5; c <= 16; c++) grid[r][c] = -1;
+    for (let r = 6; r <= 21; r++) for (let c = 6; c <= 21; c++) grid[r][c] = -1;
     woodBoxes = [];
     family[0].x = window.innerWidth / 2 - 36; family[0].y = canvas.getBoundingClientRect().top + 145;
     family[1].x = window.innerWidth / 2 + 36; family[1].y = canvas.getBoundingClientRect().top + 145;
@@ -676,19 +684,19 @@ function dbgMech(kind) {
     family[0].bubble = '🎉 清出空地啦！行入嚟玩！';
   } else if (kind === 'house') {
     for (let k = 0; k < 6; k++) {
-      let tr = 18 + (k % 3), tc = 6 + k * 2;
+      let tr = 22 + (k % 3), tc = 8 + k * 2;
       if (grid[tr][tc] >= 0) {
         let ci = grid[tr][tc]; grid[tr][tc] = -2; lockedColor[tr][tc] = ci;
-        ants.push({ x: HOUSE.x, y: HOUSE.y, tr, tc, ci, slotIdx: -1, st: 'to', path: findPerimeterPath(tr, tc), stepIdx: 0, delay: k * 4, girl: k % 2 === 1 });
+        ants.push({ x: HOUSE.x, y: HOUSE.y, tr, tc, ci, slotIdx: -1, st: 'to', path: findPerimeterPath(tr, tc), stepIdx: 0, delay: k * 4, counted: true, girl: k % 2 === 1 });
       }
     }
   }
 }
 
 let family = [
-  { role: 'dad', x: 70, y: 82, vx: 0.75, vy: 0.35, state: 'walk', timer: 140, phase: 0, bubble: '' },
-  { role: 'mom', x: 280, y: 82, vx: -0.7, vy: 0.3, state: 'walk', timer: 150, phase: 1.8, bubble: '' },
-  { role: 'baby', x: 175, y: 78, vx: 0.8, vy: 0.25, state: 'walk', timer: 120, phase: 3.1, bubble: '', inQueue: false }
+  { role: 'dad', x: 70, y: 82, vx: 0.75, vy: 0.35, state: 'walk', timer: 140, phase: 0, bubble: '', look: 'front' },
+  { role: 'mom', x: 280, y: 82, vx: -0.7, vy: 0.3, state: 'walk', timer: 150, phase: 1.8, bubble: '', look: 'front' },
+  { role: 'baby', x: 175, y: 78, vx: 0.8, vy: 0.25, state: 'walk', timer: 120, phase: 3.1, bubble: '', inQueue: false, look: 'front' }
 ];
 let messes = [], hearts = [], flashAlpha = 0, confetti = [], flyingToy = null;
 
@@ -708,11 +716,12 @@ function triggerEgg(type) {
   if (type === 'photo') {
     dad.x = cx - 44; mom.x = cx + 44; baby.x = cx; dad.y = mom.y = baby.y = topY;
     dad.state = mom.state = baby.state = 'photo'; dad.timer = mom.timer = baby.timer = 140;
+    dad.look = mom.look = baby.look = 'front';
     dad.bubble = '📸 茄子~ 一家三口!'; mom.bubble = '🥰 幸福滿滿'; baby.bubble = '😆 咿呀!'; flashAlpha = 0.85; playSfx('love');
   } else if (type === 'sleep') {
-    dad.state = 'sleep'; dad.timer = 135; dad.bubble = '💤 湊B好眼瞓...'; mom.bubble = '☕ 辛苦晒老公❤️';
+    dad.state = 'sleep'; dad.timer = 135; dad.look = 'front'; dad.bubble = '💤 湊B好眼瞓...'; mom.bubble = '☕ 辛苦晒老公❤️';
   } else if (type === 'fall') {
-    baby.state = 'fall'; baby.timer = 125; baby.bubble = '哎呀! 跌低咗💦';
+    baby.state = 'fall'; baby.timer = 125; baby.look = 'front'; baby.bubble = '哎呀! 跌低咗💦';
     dad.x = Math.max(45, baby.x - 42); dad.y = baby.y; dad.bubble = '👏 叻仔唔怕!';
   } else if (type === 'argue') {
     dad.x = cx - 34; mom.x = cx + 34; dad.y = mom.y = topY;
@@ -723,12 +732,11 @@ function triggerEgg(type) {
   else if (type === 'eat') startBabyQueueEvent('eat');
   else if (type === 'bday') { overrideMonth = 12; loadLevel(12); interact('love'); }
 }
-
 function startBabyQueueEvent(mode) {
   let [dad, mom, baby] = family; if (baby.inQueue) return;
   let c = queues.findIndex(col => col[0] && !col[0].linkDown); if (c === -1) return;
   let boxRect = document.getElementById(`c-${c}`).getBoundingClientRect();
-  baby.inQueue = true; baby.state = 'toQueue'; baby.x = boxRect.left + boxRect.width / 2; baby.y = boxRect.top - 10;
+  baby.inQueue = true; baby.state = 'toQueue'; baby.look = 'front'; baby.x = boxRect.left + boxRect.width / 2; baby.y = boxRect.top - 10;
   setTimeout(() => {
     if (!queues[c][0]) { baby.inQueue = false; baby.state = 'walk'; return; }
     if (mode === 'sit') {
@@ -752,23 +760,24 @@ function interact(type) {
   let cx = window.innerWidth / 2, safeY = Math.max(78, canvas.getBoundingClientRect().top - 8);
   baby.inQueue = false;
   if (type === 'milk') {
-    baby.state = 'milk'; baby.timer = 140; baby.bubble = '🍼咕嚕咕嚕~';
-    dad.x = Math.max(46, baby.x - 44); dad.y = baby.y; dad.state = 'feedMilk'; dad.timer = 140; dad.bubble = '乖乖飲晒奶奶';
+    baby.state = 'milk'; baby.timer = 140; baby.look = 'front'; baby.bubble = '🍼咕嚕咕嚕~';
+    dad.x = Math.max(46, baby.x - 44); dad.y = baby.y; dad.state = 'feedMilk'; dad.timer = 140; dad.look = 'side'; dad.dir = 1; dad.bubble = '乖乖飲晒奶奶';
   } else if (type === 'toy') {
     let tx = baby.x < cx ? window.innerWidth - 65 : 65;
     flyingToy = { x: mom.x, y: mom.y - 18, tx, vy: -3.5, timer: 140 };
-    mom.state = 'throw'; mom.timer = 70; mom.bubble = '🧸接住小熊波波!';
+    mom.state = 'throw'; mom.timer = 70; mom.look = 'front'; mom.bubble = '🧸接住小熊波波!';
     baby.state = 'chase'; baby.timer = 140; baby.bubble = '追波波呀!';
   } else if (type === 'love') {
     dad.x = cx - 28; mom.x = cx + 28; dad.y = mom.y = safeY; dad.state = mom.state = 'kiss'; dad.timer = mom.timer = 140;
+    dad.look = mom.look = 'side';
     if (ageMonth === 12) {
-      baby.x = cx; baby.y = safeY + 4; baby.state = 'lift'; baby.timer = 140;
+      baby.x = cx; baby.y = safeY + 4; baby.state = 'lift'; baby.timer = 140; baby.look = 'front';
       dad.bubble = '🎂1歲生日快樂!'; mom.bubble = '舉高高吹蠟燭🕯️';
       for (let i = 0; i < 32; i++) confetti.push({ x: Math.random() * window.innerWidth, y: -10, vy: 1.3 + Math.random() * 2, c: ALL_COLORS[i % 8] });
     } else { dad.bubble = '❤️錫啖先'; mom.bubble = '💋甜蜜抱抱'; }
   } else if (type === 'clean') {
     let tx = messes.length > 0 ? messes[0].x : cx, ty = messes.length > 0 ? messes[0].y : safeY;
-    dad.x = Math.max(46, tx - 32); dad.y = ty - 16; dad.state = 'sweep'; dad.timer = 95; dad.bubble = '🧹掃走便便乾淨晒!';
+    dad.x = Math.max(46, tx - 32); dad.y = ty - 16; dad.state = 'sweep'; dad.timer = 95; dad.look = 'side'; dad.bubble = '🧹掃走便便乾淨晒!';
     setTimeout(() => { messes = []; }, 650);
   }
 }
@@ -778,11 +787,11 @@ function updateFamily() {
   let ageMonth = overrideMonth !== null ? overrideMonth : ((curLvl - 1) % 13);
   if (!baby.inQueue && Math.hypot(dad.x - mom.x, dad.y - mom.y) < 62 && Math.hypot(dad.x - baby.x, dad.y - baby.y) < 70 && dad.state === 'walk' && Math.random() < 0.005) {
     dad.x = mom.x - 44; baby.x = (dad.x + mom.x) / 2; dad.y = mom.y = baby.y;
-    dad.state = mom.state = baby.state = 'photo'; dad.timer = mom.timer = baby.timer = 125;
+    dad.state = mom.state = baby.state = 'photo'; dad.timer = mom.timer = baby.timer = 125; dad.look = mom.look = baby.look = 'front';
     dad.bubble = '📸 茄子~ 一家三口!'; mom.bubble = '🥰 幸福滿滿'; baby.bubble = '😆 咿呀!'; flashAlpha = 0.82; playSfx('love');
   } else if (Math.hypot(dad.x - mom.x, dad.y - mom.y) < 55 && dad.state === 'walk' && mom.state === 'walk' && Math.random() < 0.01) {
-    if (Math.random() < 0.5) { dad.state = mom.state = 'kiss'; dad.timer = mom.timer = 95; dad.bubble = '💕'; mom.bubble = '💋'; }
-    else { dad.state = mom.state = 'argue'; dad.timer = mom.timer = 120; dad.bubble = '@#$%⚡'; mom.bubble = '💢哼!'; }
+    if (Math.random() < 0.5) { dad.state = mom.state = 'kiss'; dad.timer = mom.timer = 95; dad.look = mom.look = 'side'; dad.bubble = '💕'; mom.bubble = '💋'; }
+    else { dad.state = mom.state = 'argue'; dad.timer = mom.timer = 120; dad.look = mom.look = 'side'; dad.bubble = '@#$%⚡'; mom.bubble = '💢哼!'; }
   }
   for (let f of family) {
     f.timer -= 1; f.phase += 0.11;
@@ -792,19 +801,21 @@ function updateFamily() {
     if (f.state === 'toQueue') continue;
     if (f.state === 'chase' && flyingToy) {
       let dx = flyingToy.x - f.x, dy = flyingToy.y - f.y, d = Math.hypot(dx, dy);
-      if (d > 16) { let nx = f.x + (dx / d) * 1.4, ny = f.y + (dy / d) * 1.4; if (!isBlockedByBoard(nx, ny)) { f.x = nx; f.y = ny; } }
-      else { f.bubble = '🧸抱到波波啦!'; flyingToy.caught = true; }
+      if (d > 16) {
+        let nx = f.x + (dx / d) * 1.4, ny = f.y + (dy / d) * 1.4;
+        if (!isBlockedByBoard(nx, ny)) { f.x = nx; f.y = ny; f.dir = dx >= 0 ? 1 : -1; f.look = 'side'; }
+      } else { f.bubble = '🧸抱到波波啦!'; flyingToy.caught = true; f.look = 'front'; }
     }
     if (f.timer <= 0) {
       f.bubble = ''; f.state = 'walk'; f.timer = 130 + Math.random() * 100;
-      let ang = Math.random() * Math.PI * 2, spd = f.role === 'baby' ? (ageMonth <= 6 ? 0.5 : 0.8) : 0.68;
+      let ang = Math.random() * Math.PI * 2, spd = f.role === 'baby' ? (ageMonth <= 8 ? 0.52 : 0.8) : 0.68;
       f.vx = Math.cos(ang) * spd; f.vy = Math.sin(ang) * spd * 0.7;
-      if (f.role === 'dad' && Math.random() < 0.13) { f.state = 'sleep'; f.timer = 95; f.bubble = '💤 湊B好眼瞓...'; mom.bubble = '☕ 辛苦晒老公❤️'; }
-      else if (f.role === 'baby' && ageMonth >= 7 && Math.random() < 0.15) {
-        f.state = 'fall'; f.timer = 85; f.bubble = '哎呀! 跌低咗💦'; dad.x = Math.max(46, f.x - 42); dad.y = f.y; dad.bubble = '👏 叻仔唔怕!';
+      if (f.role === 'dad' && Math.random() < 0.13) { f.state = 'sleep'; f.timer = 95; f.look = 'front'; f.bubble = '💤 湊B好眼瞓...'; mom.bubble = '☕ 辛苦晒老公❤️'; }
+      else if (f.role === 'baby' && ageMonth >= 9 && Math.random() < 0.15) {
+        f.state = 'fall'; f.timer = 85; f.look = 'front'; f.bubble = '哎呀! 跌低咗💦'; dad.x = Math.max(46, f.x - 42); dad.y = f.y; dad.bubble = '👏 叻仔唔怕!';
       } else if (f.role === 'baby' && !f.inQueue && Math.random() < 0.16) startBabyQueueEvent(Math.random() < 0.5 ? 'sit' : 'eat');
       else if (f.role === 'baby' && Math.random() < 0.15 && messes.length < 3) {
-        f.state = 'poop'; f.timer = 75; f.bubble = '😣用力...'; setTimeout(() => messes.push({ x: f.x, y: f.y + 24 }), 450);
+        f.state = 'poop'; f.timer = 75; f.look = 'front'; f.bubble = '😣用力...'; setTimeout(() => messes.push({ x: f.x, y: f.y + 24 }), 450);
       }
     }
     if (f.state === 'walk') {
@@ -813,6 +824,11 @@ function updateFamily() {
       if (nx < 38 || nx > W - 38 || isBlockedByBoard(nx, f.y)) f.vx = -f.vx; else f.x = nx;
       if (ny < 72 || ny > maxH || isBlockedByBoard(f.x, ny)) f.vy = -f.vy; else f.y = ny;
       f.dir = f.vx >= 0 ? 1 : -1;
+      if (f.role === 'baby' && ageMonth <= 8) f.look = 'side';
+      else if (f.vy < -0.22 && Math.abs(f.vy) > Math.abs(f.vx) * 0.85) f.look = 'back';
+      else if (f.vy > 0.25 && Math.abs(f.vy) > Math.abs(f.vx) * 1.1) f.look = 'front';
+      else if (Math.abs(f.vx) > Math.abs(f.vy) * 1.35) f.look = 'side';
+      else f.look = 'half';
     }
   }
   if (flyingToy) {
@@ -835,7 +851,15 @@ function drawLimb(c, x1, y1, x2, y2, x3, y3, w1, w2, col, endCol, endR) {
   c.fillStyle = endCol; c.strokeStyle = '#3d2415'; c.lineWidth = 1.3;
   c.beginPath(); c.arc(x3, y3, endR, 0, Math.PI * 2); c.fill(); c.stroke();
 }
-
+function drawPoop(c, x, y) {
+  c.save(); c.translate(x, y); c.fillStyle = '#8b5a2b'; c.strokeStyle = '#3d2415'; c.lineWidth = 1.4;
+  c.beginPath(); c.ellipse(0, 6, 12, 5.5, 0, 0, 7); c.fill(); c.stroke();
+  c.beginPath(); c.ellipse(0, 1, 8.8, 4.5, 0, 0, 7); c.fill(); c.stroke();
+  c.beginPath(); c.moveTo(-4.5, -2); c.quadraticCurveTo(0, -11, 5, -2); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = '#fff'; c.beginPath(); c.arc(-3, 1.5, 2, 0, 7); c.arc(3, 1.5, 2, 0, 7); c.fill();
+  c.fillStyle = '#1e1e1e'; c.beginPath(); c.arc(-2.6, 1.5, 1, 0, 7); c.arc(3.4, 1.5, 1, 0, 7); c.fill();
+  c.restore();
+}
 function drawFallbackHead(c, role, neckY, r) {
   let cy = neckY - r + 4;
   c.save(); c.fillStyle = '#ffe0bd'; c.strokeStyle = '#3d2415'; c.lineWidth = 1.6;
@@ -853,30 +877,67 @@ function drawFallbackHead(c, role, neckY, r) {
   c.restore();
 }
 
-function drawHeadSprite(c, sp, role, neckX, neckY, targetH) {
-  if (!sp) { drawFallbackHead(c, role, neckY, targetH * 0.42); return; }
-  const dw = targetH * sp.ratio, dh = targetH;
-  c.drawImage(sp.canvas, neckX - dw * sp.anchorX, neckY - dh + 6, dw, dh);
+function drawHeadSprite(c, sp, role, neckX, neckY, targetH, look = 'front', tilt = 0) {
+  c.save(); c.translate(neckX, neckY); c.rotate(tilt);
+  const r = targetH * (role === 'mom' ? 0.34 : 0.38), cy = -r + 2;
+  const hairCol = role === 'dad' ? '#c99e6b' : (role === 'mom' ? '#4a2c18' : '#2d1b12');
+  if (look === 'back') {
+    c.fillStyle = hairCol; c.strokeStyle = '#3d2415'; c.lineWidth = 1.6;
+    if (role === 'mom') {
+      rr(c, -r * 1.15, cy - r * 1.05, r * 2.3, r * 2.55, r * 1.1); c.fill(); c.stroke();
+      c.strokeStyle = '#6b4226'; c.beginPath(); c.moveTo(0, cy - r * 0.8); c.lineTo(0, cy + r * 1.2); c.stroke();
+    } else if (role === 'dad') {
+      c.beginPath(); c.arc(0, cy, r * 1.08, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = '#ffe0bd'; c.beginPath(); c.arc(0, cy + r * 0.72, r * 0.52, 0, Math.PI); c.fill();
+    } else {
+      c.fillStyle = '#ffe0bd'; c.beginPath(); c.arc(0, cy, r * 0.98, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = hairCol; c.beginPath(); c.arc(0, cy - r * 0.15, r * 0.98, Math.PI * 1.08, Math.PI * 1.92); c.fill();
+    }
+    c.restore(); return;
+  }
+  if (look === 'side') {
+    c.fillStyle = '#ffe0bd'; c.strokeStyle = '#3d2415'; c.lineWidth = 1.6;
+    c.beginPath(); c.arc(2, cy, r * 0.98, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.beginPath(); c.arc(r * 0.95, cy + 2, 3.2, -1.2, 1.2); c.fill(); c.stroke();
+    c.fillStyle = '#2d1b12'; c.beginPath(); c.arc(r * 0.45, cy + 1, 2.2, 0, 7); c.fill();
+    c.fillStyle = '#ff8fa3'; c.beginPath(); c.arc(r * 0.25, cy + 5.5, 3.2, 0, 7); c.fill();
+    c.fillStyle = hairCol; c.strokeStyle = '#3d2415';
+    if (role === 'dad') {
+      c.beginPath(); c.arc(0, cy - 2, r * 1.08, Math.PI * 0.75, Math.PI * 2.02); c.fill(); c.stroke();
+      c.strokeStyle = '#2d1b12'; c.lineWidth = 2; c.strokeRect(r * 0.2, cy - 2.5, r * 0.55, r * 0.4);
+      c.beginPath(); c.moveTo(-r * 0.3, cy - 1); c.lineTo(r * 0.2, cy - 1); c.stroke();
+    } else if (role === 'mom') {
+      c.beginPath(); c.moveTo(-r * 1.15, cy + r * 1.45); c.quadraticCurveTo(-r * 1.25, cy - r * 1.15, r * 0.55, cy - r * 0.95);
+      c.quadraticCurveTo(r * 0.2, cy + r * 0.35, -r * 0.2, cy + r * 1.45); c.closePath(); c.fill(); c.stroke();
+    } else {
+      c.beginPath(); c.arc(0, cy - 2, r * 1.0, Math.PI * 0.85, Math.PI * 1.85); c.fill();
+    }
+    c.restore(); return;
+  }
+  if (!sp) { drawFallbackHead(c, role, 0, r); c.restore(); return; }
+  const sx = look === 'half' ? 0.88 : 1;
+  const chinR = sp.chinRatio || 0.92;
+  const dw = targetH * sp.ratio * sx, dh = targetH;
+  c.drawImage(sp.canvas, -dw * sp.anchorX + (look === 'half' ? 2.5 : 0), -dh * chinR + 3, dw, dh);
+  c.restore();
 }
-
 function drawFamilyOverlay() {
   fCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-  for (let m of messes) {
-    fCtx.fillStyle = '#7c5338'; fCtx.beginPath();
-    fCtx.ellipse(m.x, m.y + 4, 11, 5.5, 0, 0, 7); fCtx.ellipse(m.x, m.y - 1, 7.5, 4, 0, 0, 7); fCtx.fill();
-  }
+  for (let m of messes) drawPoop(fCtx, m.x, m.y);
   const ageMonth = overrideMonth !== null ? overrideMonth : ((curLvl - 1) % 13);
   for (let f of family) {
     const isMoving = f.state === 'walk' || f.state === 'chase' || f.state === 'toQueue';
+    const isCrawl = f.role === 'baby' && ageMonth <= 8 && isMoving;
     const step = isMoving ? Math.sin(f.phase * 1.45) : 0;
     const lift1 = isMoving ? Math.max(0, Math.cos(f.phase * 1.45)) * 4 : 0;
     const lift2 = isMoving ? Math.max(0, -Math.cos(f.phase * 1.45)) * 4 : 0;
     const bounce = isMoving ? Math.abs(Math.cos(f.phase * 1.45)) * -3 : Math.sin(f.phase * 0.5) * -0.8;
     const dir = (f.state === 'kiss' ? (f.role === 'dad' ? 1 : -1) : (f.dir || 1));
-    const x = f.x, y = f.y + (f.state === 'fall' ? 10 : bounce) + (f.state === 'lift' ? -22 : 0);
+    const tilt = isMoving ? Math.sin(f.phase * 1.45) * 0.08 : 0;
+    const x = f.x, y = f.y + (f.state === 'fall' || isCrawl ? 12 : bounce) + (f.state === 'lift' ? -22 : 0);
 
     fCtx.save();
-    fCtx.fillStyle = 'rgba(45, 22, 8, 0.24)'; fCtx.beginPath(); fCtx.ellipse(x, f.y + 34, f.role === 'baby' ? 18 : 22, 6, 0, 0, 7); fCtx.fill();
+    fCtx.fillStyle = 'rgba(45, 22, 8, 0.24)'; fCtx.beginPath(); fCtx.ellipse(x, f.y + 34, isCrawl ? 24 : (f.role === 'baby' ? 18 : 22), 6, 0, 0, 7); fCtx.fill();
     fCtx.translate(x, y); fCtx.scale(dir, 1);
 
     if (f.role === 'dad') {
@@ -888,7 +949,7 @@ function drawFamilyOverlay() {
       fCtx.fillStyle = '#e84118'; fCtx.beginPath(); fCtx.moveTo(2, -8); fCtx.lineTo(6, -8); fCtx.lineTo(7, 6); fCtx.lineTo(4, 10); fCtx.lineTo(1, 6); fCtx.closePath(); fCtx.fill();
       let rEx = f.state === 'feedMilk' ? 18 : (f.state === 'photo' ? 19 : 8 - step * 11), rEy = f.state === 'feedMilk' ? -2 : (f.state === 'photo' ? -14 : 13);
       drawLimb(fCtx, 6, -5, 8 - step * 6, 4, rEx, rEy, 6.2, 5.2, '#273c75', '#ffe0bd', 3.6);
-      drawHeadSprite(fCtx, headSprites.dad, 'dad', 0, -9, 68);
+      drawHeadSprite(fCtx, headSprites.dad, 'dad', 0, -9, 66, f.look, tilt);
     } else if (f.role === 'mom') {
       drawLimb(fCtx, -1.5, 14, -1 - step * 3.5, 23 - lift2 * 0.4, -2 - step * 6, 32 - lift2, 5.8, 4.8, '#f2cfa8', '#e68aa8', 4.2);
       drawLimb(fCtx, 1.5, 14, 3.5 + step * 4.5, 23 - lift1 * 0.4, 2 + step * 6, 32 - lift1, 5.8, 4.8, '#ffe0bd', '#f8a5c2', 4.2);
@@ -899,7 +960,14 @@ function drawFamilyOverlay() {
       fCtx.fillStyle = '#f8c291'; fCtx.strokeStyle = '#3d2415'; fCtx.lineWidth = 1.4;
       rr(fCtx, -10, -10, 20, 7.5, 3.8); fCtx.fill(); fCtx.stroke(); rr(fCtx, 2, -5, 5.5, 11, 2.8); fCtx.fill(); fCtx.stroke();
       drawLimb(fCtx, 4, -4, 4.5 - step * 4.5, 4, f.state === 'kiss' ? 14 : 4 - step * 7, 13, 5, 4.4, '#fff9f0', '#ffe0bd', 3.4);
-      drawHeadSprite(fCtx, headSprites.mom, 'mom', 0, -8, 68);
+      drawHeadSprite(fCtx, headSprites.mom, 'mom', 0, -9, 60, f.look, tilt);
+    } else if (isCrawl) {
+      drawLimb(fCtx, -11, 10, -15 - step * 5, 16, -18 - step * 8, 21 - lift2 * 0.5, 5.4, 4.6, '#f2cfa8', '#ffe0bd', 3.6);
+      drawLimb(fCtx, 7, 10, 10 + step * 5, 16, 13 + step * 8, 21 - lift1 * 0.5, 5.4, 4.6, '#ffe0bd', '#ffe0bd', 3.6);
+      fCtx.fillStyle = '#ffeaa7'; fCtx.strokeStyle = '#3d2415'; fCtx.lineWidth = 1.8;
+      rr(fCtx, -16, 1, 27, 14, 7); fCtx.fill(); fCtx.stroke();
+      fCtx.fillStyle = '#fff'; fCtx.beginPath(); fCtx.arc(-13, 8, 5.5, 0, 7); fCtx.fill(); fCtx.stroke();
+      drawHeadSprite(fCtx, headSprites.baby, 'baby', 13, 4, 54, 'side', tilt * 0.6);
     } else {
       drawLimb(fCtx, -1.5, 11, -1 - step * 3, 20 - lift2 * 0.4, -1.5 - step * 5, 28 - lift2, 5.6, 4.8, '#f2cfa8', '#e68912', 4);
       drawLimb(fCtx, 1.5, 11, 3 + step * 4, 20 - lift1 * 0.4, 1.5 + step * 5, 28 - lift1, 5.6, 4.8, '#ffe0bd', '#ff9f1c', 4);
@@ -908,7 +976,7 @@ function drawFamilyOverlay() {
       rr(fCtx, -11, -7, 22, 21, 9); fCtx.fill(); fCtx.stroke();
       fCtx.fillStyle = '#ff6b81'; fCtx.beginPath(); fCtx.arc(2, -4, 6.5, 0, 3.14); fCtx.fill(); fCtx.stroke();
       drawLimb(fCtx, 4, -3, 4.5 - step * 4, 3, 4 - step * 6.5, 10, 5, 4.4, '#ffe0bd', '#ffe0bd', 3.4);
-      drawHeadSprite(fCtx, headSprites.baby, 'baby', 0, -6, 62);
+      drawHeadSprite(fCtx, headSprites.baby, 'baby', 0, -6, 60, f.look, tilt);
     }
     fCtx.restore();
     if (f.bubble) {
@@ -951,19 +1019,16 @@ function drawCuteCarrier(a) {
   ctx.fillStyle = '#ffe0bd'; ctx.beginPath(); ctx.arc(x, y - 7, 6.4, 0, 7); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#2d1b12'; ctx.beginPath(); ctx.arc(x - 2.2, y - 7, 1.1, 0, 7); ctx.arc(x + 2.2, y - 7, 1.1, 0, 7); ctx.fill();
   ctx.fillStyle = '#ff8fa3'; ctx.beginPath(); ctx.arc(x - 3.8, y - 5.4, 1.3, 0, 7); ctx.arc(x + 3.8, y - 5.4, 1.3, 0, 7); ctx.fill();
-  if (a.girl) {
-    ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(x - 6, y - 9.5, 2.4, 0, 7); ctx.arc(x + 6, y - 9.5, 2.4, 0, 7); ctx.fill(); ctx.stroke();
-  } else {
-    ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(x, y - 8.5, 6.2, 3.14, 6.28); ctx.fill(); ctx.stroke();
-  }
+  if (a.girl) { ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(x - 6, y - 9.5, 2.4, 0, 7); ctx.arc(x + 6, y - 9.5, 2.4, 0, 7); ctx.fill(); ctx.stroke(); }
+  else { ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(x, y - 8.5, 6.2, 3.14, 6.28); ctx.fill(); ctx.stroke(); }
   ctx.restore();
 }
 
 function drawBlock(x, y, s, p, isT) {
-  ctx.fillStyle = p.hex; rr(ctx, x + 0.4, y + 0.4, s - 0.8, s - 0.8, 2.5); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillRect(x + 1.2, y + 0.8, s - 2.4, 1.8);
-  ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(x + 1.2, y + s - 2.6, s - 2.4, 1.8);
-  if (isT) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.strokeRect(x + 0.8, y + 0.8, s - 1.6, s - 1.6); }
+  ctx.fillStyle = p.hex; rr(ctx, x + 0.3, y + 0.3, s - 0.6, s - 0.6, 2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillRect(x + 1, y + 0.6, s - 2, 1.5);
+  ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(x + 1, y + s - 2.1, s - 2, 1.5);
+  if (isT) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.strokeRect(x + 0.6, y + 0.6, s - 1.2, s - 1.2); }
 }
 
 function drawWoodBoxes() {
@@ -973,13 +1038,12 @@ function drawWoodBoxes() {
     ctx.save(); ctx.fillStyle = '#b07d4f'; ctx.strokeStyle = '#4a2c18'; ctx.lineWidth = 2;
     rr(ctx, x + 1, y + 1, w - 2, w - 2, 6); ctx.fill(); ctx.stroke();
     ctx.strokeStyle = '#7c5338'; ctx.lineWidth = 1.2; ctx.strokeRect(x + 5, y + 5, w - 10, w - 10);
-    ctx.fillStyle = palette[b.ci].hex; ctx.beginPath(); ctx.arc(x + w / 2, y + w / 2 + 5, 8, 0, 7); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
-    ctx.shadowColor = '#000'; ctx.shadowBlur = 3; ctx.fillText(`${b.rem}`, x + w / 2, y + w / 2 - 4);
+    ctx.fillStyle = palette[b.ci].hex; ctx.beginPath(); ctx.arc(x + w / 2, y + w / 2 + 5, 7, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+    ctx.shadowColor = '#000'; ctx.shadowBlur = 3; ctx.fillText(`${b.rem}`, x + w / 2, y + w / 2 - 3);
     ctx.restore();
   });
 }
-
 function loop() {
   ctx.fillStyle = '#fdf8ee'; ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
   updateFamily(); drawFamilyOverlay(); drawToyHouse();
@@ -989,9 +1053,13 @@ function loop() {
     else if (v === -2) drawBlock(x, y, cellSize, palette[lockedColor[r][c]], true);
   }
   drawWoodBoxes();
-  let recheck = false;
+  let recheck = false, uiDirty = false;
   for (let i = ants.length - 1; i >= 0; i--) {
     let a = ants[i]; if (a.delay > 0) { a.delay -= spdMult; continue; }
+    if (!a.counted) {
+      a.counted = true;
+      if (a.slotIdx >= 0 && slots[a.slotIdx] && slots[a.slotIdx].remLaunch > 0) { slots[a.slotIdx].remLaunch--; uiDirty = true; }
+    }
     let pt = a.st === 'to' ? a.path[a.stepIdx] : (a.stepIdx >= 0 ? a.path[a.stepIdx] : HOUSE);
     let dx = pt.x - a.x, dy = pt.y - a.y, d = Math.hypot(dx, dy), spd = 2.8 * spdMult;
     if (d < spd + 1) {
@@ -1006,6 +1074,7 @@ function loop() {
     drawCuteCarrier(a);
     if (a.st === 'back') drawBlock(a.x - cellSize / 2, a.y - 14 - cellSize, cellSize, palette[a.ci], false);
   }
+  if (uiDirty && !recheck) renderUI();
   if (recheck) processSlots();
   requestAnimationFrame(loop);
 }

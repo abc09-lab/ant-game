@@ -96,17 +96,17 @@
   <button class="btn" onclick="document.getElementById('album-modal').style.display='none'">關閉</button>
 </div>
 <script>
-const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d', { alpha: false });
-const LOGICAL_SIZE = 340, DPR = 1;
-canvas.width = LOGICAL_SIZE; canvas.height = LOGICAL_SIZE;
-canvas.style.width = LOGICAL_SIZE + 'px'; canvas.style.height = LOGICAL_SIZE + 'px';
+const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
+const LOGICAL_SIZE = 340, DPR = 2;
+canvas.width = LOGICAL_SIZE * DPR; canvas.height = LOGICAL_SIZE * DPR;
+canvas.style.cssText = 'width:340px;height:340px;position:relative;z-index:5;transform:translateZ(0);-webkit-transform:translateZ(0);';
+ctx.scale(DPR, DPR);
 function rr(x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
   ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
   ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
-try { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; } catch (e) {}
 
 const fileInput = document.getElementById('file-input'), overlay = document.getElementById('overlay');
 const GRID_SIZE = 18, LAUNCH_MAX = 5, NUM_COLS = 4;

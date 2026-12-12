@@ -101,6 +101,13 @@ const LOGICAL_SIZE = 340, DPR = Math.min(window.devicePixelRatio || 1, 3);
 canvas.width = LOGICAL_SIZE * DPR; canvas.height = LOGICAL_SIZE * DPR;
 canvas.style.width = LOGICAL_SIZE + 'px'; canvas.style.height = LOGICAL_SIZE + 'px';
 ctx.scale(DPR, DPR);
+if (!ctx.roundRect) {
+  ctx.roundRect = function(x, y, w, h, r) {
+    this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r);
+    this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r);
+    this.arcTo(x, y, x + w, y, r); this.closePath();
+  };
+}
 ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
 
 const fileInput = document.getElementById('file-input'), overlay = document.getElementById('overlay');

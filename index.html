@@ -423,9 +423,8 @@ function renderUI() {
 function drawChainOverlay() {
   const qGrid = document.getElementById('q-grid');
   let oldSvg = document.getElementById('chain-svg'); if (oldSvg) oldSvg.remove();
-  const NS = document.body.namespaceURI.replace('xhtml', 'svg');
-  const svg = document.createElementNS(NS, 'svg');
-  svg.id = 'chain-svg'; svg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;';
+  const wrap = document.createElement('div');
+  wrap.id = 'chain-svg'; wrap.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:5;';
   const baseRect = qGrid.getBoundingClientRect(); let drawn = new Set();
   for (let c = 0; c < NUM_COLS; c++) {
     queues[c].slice(0, 5).forEach(cr => {
@@ -434,16 +433,17 @@ function drawChainOverlay() {
         let el1 = document.getElementById(`crate-${cr.id}`), el2 = document.getElementById(`crate-${cr.linkId}`);
         if (el1 && el2) {
           let r1 = el1.getBoundingClientRect(), r2 = el2.getBoundingClientRect();
-          let line = document.createElementNS(NS, 'line');
-          line.setAttribute('x1', r1.left - baseRect.left + r1.width/2); line.setAttribute('y1', r1.top - baseRect.top + r1.height/2);
-          line.setAttribute('x2', r2.left - baseRect.left + r2.width/2); line.setAttribute('y2', r2.top - baseRect.top + r2.height/2);
-          line.setAttribute('stroke', '#ff3838'); line.setAttribute('stroke-width', '4'); line.setAttribute('stroke-dasharray', '5,3');
-          svg.appendChild(line);
+          let x1 = r1.left - baseRect.left + r1.width/2, y1 = r1.top - baseRect.top + r1.height/2;
+          let x2 = r2.left - baseRect.left + r2.width/2, y2 = r2.top - baseRect.top + r2.height/2;
+          let len = Math.hypot(x2 - x1, y2 - y1), ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+          let line = document.createElement('div');
+          line.style.cssText = `position:absolute;left:${x1}px;top:${y1-2}px;width:${len}px;height:4px;border-top:4px dashed #ff3838;transform-origin:0 50%;transform:rotate(${ang}deg);`;
+          wrap.appendChild(line);
         }
       }
     });
   }
-  qGrid.appendChild(svg);
+  qGrid.appendChild(wrap);
 }
 
 function tryLaunch(colIdx) {

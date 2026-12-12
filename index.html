@@ -96,11 +96,11 @@
   <button class="btn" onclick="document.getElementById('album-modal').style.display='none'">關閉</button>
 </div>
 <script>
+window.onerror = function(msg, src, line) { alert('錯誤 (第' + line + '行): ' + msg); };
 const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
 const LOGICAL_SIZE = 340;
 canvas.width = LOGICAL_SIZE; canvas.height = LOGICAL_SIZE;
 canvas.style.cssText = 'width:340px;height:340px;display:block;isolation:isolate;';
-ctx.scale(DPR, DPR);
 function rr(x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -190,7 +190,6 @@ const headSprites = { dad: null, mom: null, baby: null };
 let seed = 1;
 function sRand() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
 function toggleSpd() { playSfx('tap'); spdMult = spdMult >= 4 ? 1 : spdMult + 1; document.getElementById('spd-btn').innerText = spdMult + 'x'; }
-
 function applyWeather(lvl) {
   let w = Math.floor((lvl - 1) / 5) % 4;
   const bgs = [
@@ -315,9 +314,7 @@ function loadLevel(lvl) {
   buildSolvablePuzzle(generateComplexGrid(lvl), lvl);
 }
 function buildSolvablePuzzle(sourceGrid, lvl) {
-  seed = lvl * 3571;
-  let capLvl = Math.min(lvl, 20);
-  initGrid = sourceGrid.map(r => [...r]);
+  seed = lvl * 3571; let capLvl = Math.min(lvl, 20); initGrid = sourceGrid.map(r => [...r]);
   let sim = sourceGrid.map(r => [...r]), ordered = [], safety = 0, uid = 1;
   let chunkBase = capLvl <= 3 ? 10 : (capLvl <= 10 ? 14 : 18);
   while (safety++ < 800) {
@@ -338,13 +335,11 @@ function buildSolvablePuzzle(sourceGrid, lvl) {
   for (let i = 0; i < ordered.length - winSize; i++) {
     if (sRand() < 0.55) { let j = i + 1 + Math.floor(sRand() * winSize); [ordered[i], ordered[j]] = [ordered[j], ordered[i]]; }
   }
-  initQueues = [[], [], [], []];
-  ordered.forEach((cr, idx) => initQueues[idx % NUM_COLS].push(cr));
+  initQueues = [[], [], [], []]; ordered.forEach((cr, idx) => initQueues[idx % NUM_COLS].push(cr));
   if (capLvl >= 5) {
     let linkCount = Math.min(4, Math.floor(capLvl / 4));
     for (let k = 0; k < linkCount; k++) {
-      let c1 = Math.floor(sRand() * (NUM_COLS - 1)), r1 = Math.floor(sRand() * 4);
-      let type = Math.floor(sRand() * 3);
+      let c1 = Math.floor(sRand() * (NUM_COLS - 1)), r1 = Math.floor(sRand() * 4), type = Math.floor(sRand() * 3);
       let c2 = type === 1 ? c1 : c1 + 1, r2 = type === 0 ? r1 : r1 + 1;
       let a = initQueues[c1][r1], b = initQueues[c2] ? initQueues[c2][r2] : null;
       if (a && b && !a.linkId && !b.linkId) { a.linkId = b.id; b.linkId = a.id; }
@@ -425,7 +420,6 @@ function renderUI() {
   }
   drawChainOverlay();
 }
-
 function drawChainOverlay() {
   const qGrid = document.getElementById('q-grid');
   let oldSvg = document.getElementById('chain-svg'); if (oldSvg) oldSvg.remove();
@@ -451,6 +445,7 @@ function drawChainOverlay() {
   }
   qGrid.appendChild(svg);
 }
+
 function tryLaunch(colIdx) {
   if (isOver || !queues[colIdx][0]) return;
   let cr1 = queues[colIdx][0]; if (cr1.bbCover) return;
@@ -489,7 +484,6 @@ function processSlots() {
   if (movedAny) { combo++; let cb = document.getElementById('combo-btn'); if (combo >= 2) { cb.style.display = 'inline-block'; cb.innerText = `🔥x${combo}`; } }
   renderUI(); checkWinLose();
 }
-
 function checkWinLose() {
   if (isOver) return;
   let rem = grid.flat().filter(v => v >= 0 || v === -2).length;
@@ -521,6 +515,7 @@ function interact(type) {
     else { dad.bubble = '❤️'; mom.bubble = '💋'; }
   } else if (type === 'clean') { messes = []; dad.state = 'clean'; dad.timer = 70; dad.bubble = '🧹極速掃乾淨!'; }
 }
+
 function canStand(nx, ny) {
   if (nx < 22 || nx > LOGICAL_SIZE - 22 || ny < 28 || ny > LOGICAL_SIZE - 20) return false;
   for (let [px, py] of [[nx - 10, ny - 10], [nx + 10, ny - 10], [nx - 10, ny + 10], [nx + 10, ny + 10]]) {
@@ -653,8 +648,7 @@ function loop() {
     }
     drawActors(); if (recheck) processSlots();
   } catch (err) {
-    ctx.fillStyle = '#d63031'; ctx.font = 'bold 12px sans-serif';
-    ctx.fillText('ERR: ' + err.message, 12, 30);
+    ctx.fillStyle = '#d63031'; ctx.font = 'bold 12px sans-serif'; ctx.fillText('ERR: ' + err.message, 12, 30);
   }
   requestAnimationFrame(loop);
 }

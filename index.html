@@ -434,7 +434,8 @@ function renderUI() {
 function drawChainOverlay() {
   const qGrid = document.getElementById('q-grid');
   let oldSvg = document.getElementById('chain-svg'); if (oldSvg) oldSvg.remove();
-  const svg = document.createElementNS('http://w3.org', 'svg');
+  const NS = document.body.namespaceURI.replace('xhtml', 'svg');
+  const svg = document.createElementNS(NS, 'svg');
   svg.id = 'chain-svg'; svg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;';
   const baseRect = qGrid.getBoundingClientRect(); let drawn = new Set();
   for (let c = 0; c < NUM_COLS; c++) {
@@ -444,7 +445,7 @@ function drawChainOverlay() {
         let el1 = document.getElementById(`crate-${cr.id}`), el2 = document.getElementById(`crate-${cr.linkId}`);
         if (el1 && el2) {
           let r1 = el1.getBoundingClientRect(), r2 = el2.getBoundingClientRect();
-          let line = document.createElementNS('http://w3.org', 'line');
+          let line = document.createElementNS(NS, 'line');
           line.setAttribute('x1', r1.left - baseRect.left + r1.width/2); line.setAttribute('y1', r1.top - baseRect.top + r1.height/2);
           line.setAttribute('x2', r2.left - baseRect.left + r2.width/2); line.setAttribute('y2', r2.top - baseRect.top + r2.height/2);
           line.setAttribute('stroke', '#ff3838'); line.setAttribute('stroke-width', '4'); line.setAttribute('stroke-dasharray', '5,3');

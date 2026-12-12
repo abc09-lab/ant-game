@@ -96,11 +96,10 @@
   <button class="btn" onclick="document.getElementById('album-modal').style.display='none'">關閉</button>
 </div>
 <script>
-const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
-const LOGICAL_SIZE = 340, DPR = Math.min(window.devicePixelRatio || 1, 2);
-canvas.width = LOGICAL_SIZE * DPR; canvas.height = LOGICAL_SIZE * DPR;
+const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d', { alpha: false });
+const LOGICAL_SIZE = 340, DPR = 1;
+canvas.width = LOGICAL_SIZE; canvas.height = LOGICAL_SIZE;
 canvas.style.width = LOGICAL_SIZE + 'px'; canvas.style.height = LOGICAL_SIZE + 'px';
-ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 function rr(x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -639,7 +638,8 @@ function drawBlock(x, y, s, hex, isT) {
 
 function loop() {
   try {
-    ctx.clearRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE); updateFamily();
+    ctx.fillStyle = '#fffdf8'; ctx.fillRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+ updateFamily();
     for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) {
       let v = grid[r][c], x = offsetX + c * cellSize, y = offsetY + r * cellSize;
       if (v >= 0) drawBlock(x, y, cellSize, palette[v].hex, false);

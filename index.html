@@ -101,11 +101,12 @@ const LOGICAL_SIZE = 340, DPR = Math.min(window.devicePixelRatio || 1, 2);
 canvas.width = LOGICAL_SIZE * DPR; canvas.height = LOGICAL_SIZE * DPR;
 canvas.style.width = LOGICAL_SIZE + 'px'; canvas.style.height = LOGICAL_SIZE + 'px';
 ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-ctx.roundRect = function(x, y, w, h, r) {
-  this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r);
-  this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r);
-  this.arcTo(x, y, x + w, y, r); this.closePath();
-};
+function rr(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
 try { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; } catch (e) {}
 
 const fileInput = document.getElementById('file-input'), overlay = document.getElementById('overlay');
@@ -594,9 +595,9 @@ function drawActors() {
       ctx.beginPath(); ctx.moveTo(x-4.5, y+9); ctx.lineTo(x-5.5-swing*3.5, y+17); ctx.moveTo(x+4.5, y+9); ctx.lineTo(x+5.5+swing*3.5, y+17); ctx.stroke();
       ctx.strokeStyle = '#1e272e'; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.moveTo(x-8, y+1); ctx.lineTo(x-11.5+swing*4, y+9); ctx.moveTo(x+8, y+1); ctx.lineTo(x+11.5-swing*4, y+9); ctx.stroke();
-      ctx.fillStyle = '#1e272e'; ctx.beginPath(); ctx.roundRect(x-9, y-2, 18, 13, 5); ctx.fill();
-      ctx.fillStyle = '#f7f1e3'; ctx.beginPath(); ctx.roundRect(x-8.5, y-4, 17, 5.5, 3); ctx.fill();
-      ctx.fillStyle = '#ede3ce'; ctx.beginPath(); ctx.roundRect(x+2, y+1, 4.5, 8, 2); ctx.fill();
+      ctx.fillStyle = '#1e272e'; rr(x-9, y-2, 18, 13, 5); ctx.fill();
+      ctx.fillStyle = '#f7f1e3'; rr(x-8.5, y-4, 17, 5.5, 3); ctx.fill();
+      ctx.fillStyle = '#ede3ce'; rr(x+2, y+1, 4.5, 8, 2); ctx.fill();
       if (headSprites.dad) ctx.drawImage(headSprites.dad, x-21, y-34, 42, 34);
     } else if (f.role === 'mom') {
       ctx.strokeStyle = '#d1ccc0'; ctx.lineWidth = 3.8; ctx.lineCap = 'round';
@@ -605,8 +606,8 @@ function drawActors() {
       ctx.beginPath(); ctx.moveTo(x-8, y+1); ctx.lineTo(x-11+swing*3.5, y+9); ctx.moveTo(x+8, y+1); ctx.lineTo(x+11-swing*3.5, y+9); ctx.stroke();
       ctx.fillStyle = '#fff9f0'; ctx.strokeStyle = '#e8dfd1'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(x-8, y-2); ctx.lineTo(x+8, y-2); ctx.lineTo(x+11.5, y+14); ctx.lineTo(x-11.5, y+14); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#f8c291'; ctx.beginPath(); ctx.roundRect(x-8, y-4, 16, 5, 2.5); ctx.fill();
-      ctx.fillStyle = '#fab1a0'; ctx.beginPath(); ctx.roundRect(x-6, y+0.5, 4.2, 7.5, 2); ctx.fill();
+      ctx.fillStyle = '#f8c291'; rr(x-8, y-4, 16, 5, 2.5); ctx.fill();
+      ctx.fillStyle = '#fab1a0'; rr(x-6, y+0.5, 4.2, 7.5, 2); ctx.fill();
       if (headSprites.mom) ctx.drawImage(headSprites.mom, x-21, y-34, 42, 34);
     } else {
       const crawl = ageMonth <= 6 && isMoving;
@@ -615,7 +616,7 @@ function drawActors() {
       ctx.beginPath(); ctx.moveTo(x-7.5, y+1); ctx.lineTo(x-11+swing*3.5, y+7.5); ctx.moveTo(x+7.5, y+1); ctx.lineTo(x+11-swing*3.5, y+7.5); ctx.stroke();
       ctx.fillStyle = ageMonth <= 3 ? '#fff5f7' : (ageMonth <= 7 ? '#ffecef' : '#e3f2fd');
       ctx.strokeStyle = '#f8bbd0'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.roundRect(x-8.5, y-2, 17, 13, 6); ctx.fill(); ctx.stroke();
+      rr(x-8.5, y-2, 17, 13, 6); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#ff80ab'; ctx.beginPath(); ctx.arc(x-3, y+4, 1.3, 0, 7); ctx.arc(x+3.5, y+6, 1.3, 0, 7); ctx.arc(x, y+8.5, 1.2, 0, 7); ctx.fill();
       if (ageMonth >= 4 && ageMonth <= 7) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x-3.5, y+0.5, 3.8, 0, 3.14); ctx.arc(x+3.5, y+0.5, 3.8, 0, 3.14); ctx.fill(); }
       if (headSprites.baby) ctx.drawImage(headSprites.baby, x-19, y-31, 38, 31);
@@ -630,7 +631,7 @@ function drawActors() {
 }
 
 function drawBlock(x, y, s, hex, isT) {
-  ctx.fillStyle = hex; ctx.beginPath(); ctx.roundRect(x+0.5, y+0.5, s-1, s-1, 2.5); ctx.fill();
+  ctx.fillStyle = hex; rr(x+0.5, y+0.5, s-1, s-1, 2.5); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillRect(x+1.5, y+1, s-3, 2);
   ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(x+1.5, y+s-3, s-3, 2);
   if (isT) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.strokeRect(x+1, y+1, s-2, s-2); }
